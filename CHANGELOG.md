@@ -10,8 +10,10 @@
 - **Opens on the best day coming up**, with a link to compare today. Today drops out an hour after its high tide.
 - **New day rows:** temperature first and coloured by warmth, then the medal and a short reason. Swell shows in the row
   only at 2.5 m+.
+- **Cleaner heading:** the badges are now short lines (sky and medal, high tide and rain, swell), Share is an icon, and
+  the day's high/low and UV are gone. The update time moved to Settings; offline and error messages still show up top.
 - **16-day forecast is a dropdown:** pick any of the 16 days (each shows its temperature, sky and medal) and the page
-  shows that day. Replaces the long list and "Show all".
+  goes to the top to show that day. Replaces the long list and "Show all".
 - **Share this day** sends a day to friends with a link that opens on that beach and day.
 - Forecast captures record the new scheme as `medalScheme: temp10`.
 

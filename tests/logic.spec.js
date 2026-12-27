@@ -87,7 +87,7 @@ test('a high tide within 90 minutes of the window ranks, for one point less', as
   await page.selectOption('#dayPick', '1');
   await expect(page.locator('#tideWin')).toHaveText('✓ Just outside your window');
   await page.selectOption('#dayPick', '3');
-  await expect(page.locator('#list .day-row')).toContainText('no high tide in reach');
+  await expect(page.locator('#heroTide')).toContainText('No high tide in reach');
 });
 
 test('weather is judged around the high tide; one drizzly hour does not rule a day out', async ({ page }) => {
@@ -128,12 +128,11 @@ test('big swell (≥ 2.5 m) is flagged everywhere; small swell is not', async ({
   await openPage(page, { marine: marineSine(3, 13.2, (d) => (d === 2 ? 3.2 : 1.1)), weather: weatherDaily(3) });
   const d = await days(page);
   expect(d.map((x) => x.bigSwell)).toEqual([false, false, true]);
-  await expect(page.locator('#heroBadges')).toContainText('Swell 1.1 m');
-  await expect(page.locator('#list .warn-text')).toHaveCount(0);
+  await expect(page.locator('#heroSwell')).toHaveText('Swell 1.1 m');
+  await expect(page.locator('#heroSwell .warn-text')).toHaveCount(0);
   await page.selectOption('#dayPick', '2');
-  await expect(page.locator('#list .warn-text')).toHaveText(['3.2m swell']);
-  await expect(page.locator('#heroBadges')).toContainText('Big swell 3.2 m');
-  await expect(page.locator('#heroBadges .badge.warn svg.i')).toHaveCount(1);   // line warning icon, not emoji
+  await expect(page.locator('#heroSwell')).toContainText('Big swell 3.2 m');
+  await expect(page.locator('#heroSwell .warn-text svg.i')).toHaveCount(1);   // line warning icon, not emoji
 });
 
 test('wording: no "Beach day", no swim-safety notice, no calendar card', async ({ page }) => {

@@ -24,9 +24,9 @@ Empty or invalid entries fall back to the defaults. Settings are remembered on t
 ## Reading the screen
 
 - **Top section** — opens on the **best day coming up** (today if no day has a medal). It shows the temperature and
-  weather **around high tide**, the day's high/low, and badges for its medal, high-tide time, rain chance, swell and
-  UV. A red **Big swell** badge appears at 2.5 m+. A link underneath compares today; tap any day to switch to it.
-- **Share this day** — sends the beach, day, temperature and high tide by text or chat, with a link that opens the app
+  weather **around high tide**, the medal, then the high-tide time, rain chance and swell. A **Big swell** warning
+  appears at 2.5 m+. A link underneath compares today; tap any day to switch to it.
+- **Share** (the arrow icon, top right) — sends the beach, day, temperature and high tide by text or chat, with a link that opens the app
   on that beach and day. Where sharing isn't supported it copies the text instead.
 - **Ngā rā pai · Best days** — the 4 best days in the forecast, best first (ties go to the earlier date). Today drops
   out an hour after its high tide. If the tide source doesn't cover all 16 days, a note says when tide data ends.
@@ -44,8 +44,7 @@ Empty or invalid entries fall back to the defaults. Settings are remembered on t
 - **🌊 Te tai · Tide** — the day's tide curve with your window shaded, high-tide times, whether one falls in the window,
   and the tide source. On "Today" a dotted line marks the current time.
 - **Matapae huarere · 16-day forecast** — a dropdown of all 16 days, each with its temperature, sky and medal. Pick one and the
-  whole page shows that day. Its row sits underneath, in the same layout as Best days: temperature (coloured by warmth),
-  medal, then the weather, high tide, rain chance, and swell at 2.5 m+.
+  page goes back to the top to show that day.
 
 ### Which hours the weather comes from
 
