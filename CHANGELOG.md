@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Two-dropdown layout (December 2026)
+- **One screen, two dropdowns:** pick a beach and a day. The day list starts with the 4 best days, then the other days.
+- **Tide chart and Settings are pop-up panels** opened by buttons. The scoring notes fold away at the bottom.
+- **Removed:** the Best days, Tide, 16-day forecast and Settings cards, and the links between today and the best day.
+
 ### UI refresh and new scoring (December 2026)
 - **Medals score out of 10, mostly on temperature** (up to 5 points). Cloudy days lose 2 points and can't beat silver.
   Bands: platinum 9–10, gold 7–8, silver 5–6, bronze 3–4.

@@ -2,8 +2,9 @@
 
 ## Look and feel
 
-A mobile-first, single-column layout (max 560px) of frosted-glass cards on a full-screen sky gradient, inspired by
-modern weather apps but in a deep pounamu-green palette with Māori accent motifs.
+A mobile-first, single-column layout (max 560px) on a full-screen sky gradient, in a deep pounamu-green palette with
+Māori accent motifs. The main screen fits on one phone screen: two dropdowns (beach, day), the picked day's temperature
+and facts, and two buttons that open the tide chart and settings as bottom panels.
 
 ## App icon
 
@@ -19,14 +20,14 @@ shorten names this long on the Home Screen (e.g. "Weather Wa…"); a shorter `sh
 | Token | Value | Use |
 |---|---|---|
 | `--sky-a` / `--sky-b` | `#0d3b2e` / `#2e7d5b` | Background gradient (overridden per weather, below) |
-| `--glass` | `rgba(4, 24, 18, .32)` | Card and share button background (cards add backdrop blur) |
+| `--glass` | `rgba(4, 24, 18, .32)` | Dropdown and button background |
 | `--bone` | `#f3ead8` | Selected day, wordmark, links, motif highlights |
 | `--kokowai` | `#d9734a` | Red ochre: motifs, tide-window shading, primary button |
 | `--tide` | `#6fd6cf` | Tide dots, chips and curve |
 | `--sun` | `#f2c94c` | Kōwhai yellow: sunny dots and chips |
 | `--both` | `#ef8d5f` | Accent (not currently used in the top section) |
-| `--rain` / `--swell` | `#9cc8f0` / `#c3b6f2` | Rain and Swell column labels |
-| `--platinum` `--gold` `--silver` `--bronze` | `#e4ebee` `#e8bd4f` `#aeb8bf` `#d9925e` | Medal tags |
+| `--rain` / `--swell` | `#9cc8f0` / `#c3b6f2` | Weather icons |
+| `--platinum` `--gold` `--silver` `--bronze` | `#e4ebee` `#e8bd4f` `#aeb8bf` `#d9925e` | Medal colours (not currently used) |
 | `--muted` | `rgba(255,255,255,.82)` | Secondary text (meets contrast) |
 
 Sky gradients by the selected day's window weather (`body[data-sky]`):
@@ -41,20 +42,15 @@ Sky gradients by the selected day's window weather (`body[data-sky]`):
 
 Warnings use `#ffb8a3` text.
 
-## Day rows (the standard list item)
-
-Every list of days uses one row layout (`dayRow()` in `index.html`), so the page reads as one system:
+## Dropdowns and panels
 
 | Part | Detail |
 |---|---|
-| Temperature | First and largest, coloured by warmth against the minimum temp: 3°+ above `#ffab73`, at or above `--sun`, up to 3° below `#d5e6c3`, colder `--rain` |
-| Day | "Thu, 10 Dec" ("Today, 28 Nov") |
-| Medal tag | Right of the day: a thin outlined pill in the medal colour, upper-case (PLATINUM, GOLD, SILVER, BRONZE). Only ranked days have one |
-| Why line | Weather icon, then "Sunny · high 12:22pm · 20% rain" |
-| Warnings | Swell of 2.5 m+ is added to the why line in coral (`#ffb8a3`); smaller swell shows only in the top section |
-| Selected day | Day text underlined |
+| Dropdowns | A styled box with a transparent native `<select>` over it, so the phone's own picker opens. Labels must fit from 320px up (checked in CI) |
+| Day options | "Fri, 27 Nov: 27° Sunny · Platinum", in two groups: Best days (top 4, best first), then Other days by date |
+| Panels | Native `<dialog class="sheet">` at the bottom of the screen, with a visible Close button; a tap above or Esc also closes. Never open one from another |
 
-New lists of days should reuse this row rather than adding a new layout.
+Keep the main screen to one screenful: put new detail in a panel, not on the page.
 
 ## Medals
 
@@ -68,7 +64,7 @@ All are inline SVG (no image files) and purely decorative (`aria-hidden`):
 | Motif | Where | Notes |
 |---|---|---|
 | **Poutama** (stepped pattern) | Bands at the top of the page and above the footer, in kōkōwai | Stepped pattern widely used in tukutuku panels |
-| **Niho taniwha** (triangles) | Under each card heading, alternating kōkōwai and bone | Common in tukutuku and tāniko borders |
+| **Niho taniwha** (triangles) | Under each panel heading, alternating kōkōwai and bone | Common in tukutuku and tāniko borders |
 | **Koru** (unfurling frond) | Faint watermark behind the temperature | Widely used in public NZ design |
 
 Chosen as general, widely shared motifs. Sacred or personal forms (e.g. tā moko) are deliberately avoided.
@@ -77,9 +73,7 @@ Chosen as general, widely shared motifs. Sacred or personal forms (e.g. tā moko
 
 | Heading | Meaning | Note |
 |---|---|---|
-| Ngā rā pai · Best days | the good days | |
 | Te tai · Tide | the tide / sea | |
-| Matapae huarere · 16-day forecast | weather forecast | |
 | Tautuhinga · Settings | settings | |
 
 **Status:** not yet reviewed by a te reo speaker — see [TODO](../TODO.md). On screens narrower than 380px only the te
@@ -89,7 +83,7 @@ reo part is shown.
 
 - No axe-core violations (checked in CI); text contrast raised for the green backgrounds.
 - A visually hidden `<h1>` gives the page a heading; decorative motifs are hidden from screen readers.
-- Every tappable day is keyboard-focusable with a visible focus ring; Enter/Space select it.
+- Dropdowns, buttons and panels are native controls with a visible focus ring.
 - Respects `prefers-reduced-motion`.
 - Works from 320px wide to desktop with no sideways scrolling (checked in CI).
 
@@ -110,5 +104,5 @@ sample data and markup are never copied into the app.
 Play). The canvas uses the same icons and wording as the app. Its scores and stats are sample data.
 
 Known differences (the app is right; don't flag these in a diff): the canvas predates the December 2026 refresh (opens on
-the best day, temperature-first rows, one-line summary heading, Share icon, 16-day dropdown, scoring out of 10); the canvas still shows the All beaches view
+the best day, temperature-first rows, two dropdowns with tide and settings panels, no cards, Share icon, scoring out of 10); the canvas still shows the All beaches view
 (champion day, Tournament grid, Medal days), which the app removed on 2026-11-28. Don't ship it back.

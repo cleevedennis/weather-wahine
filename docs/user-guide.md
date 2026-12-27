@@ -9,7 +9,7 @@ Tap the beach name at the top to switch. Beaches are grouped **Manukau Harbour**
 | **West Coast:** Whatipu, Karekare, Piha, Te Henga, Muriwai | Official LINZ (Karekare uses Piha's offset) |
 | **Manukau Harbour:** Huia Domain, Kaitarakihi, Cornwallis | Official LINZ (Cornwallis offset; Huia and Kaitarakihi have no LINZ row of their own). No swell shown inside the harbour |
 
-The tide card says which source is in use, e.g. *"Official LINZ prediction (Onehunga −1h 40m)"* or
+The tide chart panel says which source is in use, e.g. *"Official LINZ prediction (Onehunga −1h 40m)"* or
 *"Open-Meteo tide model (estimate; can be about an hour out)"* (only for a beach without a LINZ offset). The app opens on the last beach you picked.
 
 ## Settings (⚙︎ Tautuhinga)
@@ -23,13 +23,15 @@ Empty or invalid entries fall back to the defaults. Settings are remembered on t
 
 ## Reading the screen
 
-- **Top section** — opens on the **best day coming up** (today if no day has a medal). It shows the temperature and
-  weather **around high tide**, the medal, then the high-tide time, rain chance and swell. A **Big swell** warning
-  appears at 2.5 m+. A link underneath compares today; tap any day to switch to it.
+- **Two dropdowns** — pick a **beach** and a **day**. The day list starts with the 4 **best days**, best first, then the
+  rest of the 16 days; each shows its temperature, sky and medal. The app opens on the best day coming up (today if no
+  day has a medal).
+- **The day** — the temperature and weather **around high tide**, the medal, the high-tide time, then rain chance and
+  swell. A **Big swell** warning appears at 2.5 m+.
 - **Share** (the arrow icon, top right) — sends the beach, day, temperature and high tide by text or chat, with a link that opens the app
   on that beach and day. Where sharing isn't supported it copies the text instead.
-- **Ngā rā pai · Best days** — the 4 best days in the forecast, best first (ties go to the earlier date). Today drops
-  out an hour after its high tide. If the tide source doesn't cover all 16 days, a note says when tide data ends.
+- **Best days** — ties go to the earlier date, and today drops out an hour after its high tide. If the tide source
+  doesn't cover all 16 days, a note says when tide data ends.
   Each day scores up to 10 points, **mostly on temperature**:
 
   | | Points |
@@ -41,10 +43,11 @@ Empty or invalid entries fall back to the defaults. Settings are remembered on t
   | Swell | 2.5 m+ −1 |
 
   **Platinum** 9–10, **Gold** 7–8, **Silver** 5–6, **Bronze** 3–4. Two days can share a medal.
-- **🌊 Te tai · Tide** — the day's tide curve with your window shaded, high-tide times, whether one falls in the window,
-  and the tide source. On "Today" a dotted line marks the current time.
-- **Matapae huarere · 16-day forecast** — a dropdown of all 16 days, each with its temperature, sky and medal. Pick one and the
-  page goes back to the top to show that day.
+- **Tide chart** — opens a panel with the day's tide curve, your window shaded, high-tide times, whether one falls in the
+  window, and the tide source. On "Today" a dotted line marks the current time.
+- **Settings** — opens a panel with your tide window and minimum temperature, Refresh and Add to calendar. Close either
+  panel with **Close** or by tapping above it.
+- **How days are scored, and tide accuracy** — tap it at the bottom of the page to read the details.
 
 ### Which hours the weather comes from
 

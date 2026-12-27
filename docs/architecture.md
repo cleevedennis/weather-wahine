@@ -29,7 +29,7 @@ Weather Wahine is a static, dependency-free web page. There is no build step and
                                                  ▼
                                    analyse() → state.days[16]
                                                  │
-            renderHero · renderBest · renderTide · renderCal · renderList · toICS
+            renderHero · renderTide · renderDays · toICS
 ```
 
 `update(force)` drives it: fetch, analyse, render. Forecasts are cached per beach in `state.cache` for an hour.
@@ -97,9 +97,9 @@ The picker shows every beach in `ALL_LOCATIONS`, grouped by `group`. Harbour bea
 ## Rendering & behaviour
 
 - Sky colours follow the selected day's window weather via `body[data-sky]` (clear / partly / overcast / rain / storm).
-- Tapping any `[data-i]` element (best-day row, hero links) calls `select(i)`; they are keyboard-focusable
-  (`tabindex=0`, `role=button`, Enter/Space). The 16-day forecast is a native `<select id="dayPick">`; picking a day
-  also calls `select(i)`.
+- The beach and day pickers are native `<select>`s (`#loc`, `#dayPick`); picking a day sets `state.pick` and re-renders.
+- The tide chart and settings are native `<dialog>`s (`#tideSheet`, `#settings`) opened with `showModal()`. Refresh closes
+  Settings first, so an error on the page is visible.
 - On `visibilitychange`, if data is over an hour old or from a previous day, the page re-fetches (home-screen apps
   resume old pages).
 

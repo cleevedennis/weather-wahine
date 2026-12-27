@@ -9,8 +9,9 @@ test('opens on Piha, one beach per request; remembers the picked beach; no All b
   const names = await page.locator('#loc option').allTextContents();
   expect(names).not.toContain('All beaches');
   expect(names).toHaveLength(8);
-  for (const id of ['#tourCard', '#medalCard', '#allIco']) await expect(page.locator(id)).toHaveCount(0);
-  for (const id of ['#bestCard', '#tideCard', '#listCard']) await expect(page.locator(id)).toBeVisible();
+  for (const id of ['#tourCard', '#medalCard', '#allIco', '#bestCard', '#listCard']) await expect(page.locator(id)).toHaveCount(0);
+  await expect(page.locator('#locLabel')).toHaveText('Piha');
+  for (const id of ['#dayPick', '#openTide', '#openSettings']) await expect(page.locator(id)).toBeVisible();
   const lats = requests.filter((u) => u.includes('/v1/forecast')).map((u) => new URL(u).searchParams.get('latitude').split(','));
   expect(lats).toEqual([[expect.any(String)]]);                    // just this beach
   await page.selectOption('#loc', 'Muriwai');
@@ -28,32 +29,33 @@ test('a saved "All beaches" choice from the old version falls back to Piha', asy
   await page.waitForFunction(() => state.key === 'Piha');
 });
 
-test('opens on the best day, says how today compares, and links between them', async ({ page }) => {
+test('opens on the best day; today is one pick away', async ({ page }) => {
   await openPage(page, { weather: weatherDaily(16, (i) => (i === 4 ? { tmax: 27 } : { tmax: 19, code: 3 })) });
   await expect(page.locator('#heroKick')).toHaveText('Best day');
   await expect(page.locator('#dayLabel')).toHaveText(/^Fri,? 27 Nov$/);
   await expect(page.locator('#heroTemp')).toHaveText('27°');
-  await page.click('#jumps >> text=Today: 19°, cloudy');
+  await page.selectOption('#dayPick', '0');
   await expect(page.locator('#dayLabel')).toHaveText('Today');
   await expect(page.locator('#heroKick')).toHaveText('');
-  await page.click('#jumps >> text=Best day');
+  await page.selectOption('#dayPick', '4');
+  await expect(page.locator('#heroKick')).toHaveText('Best day');
   await expect(page.locator('#heroTemp')).toHaveText('27°');
 });
 
 test('the heading is a short summary; routine updates are shown only in Settings', async ({ page }) => {
   await openPage(page);
   await expect(page.locator('#heroCond')).toHaveText(/^Sunny · ★ Platinum$/);
-  await expect(page.locator('#heroTide')).toHaveText(/^High tide \d+:\d\dpm · 5% rain$/);
-  await expect(page.locator('#heroSwell')).toHaveText('Swell 1.1 m');
+  await expect(page.locator('#heroTide')).toHaveText(/^High tide \d+:\d\dpm$/);
+  await expect(page.locator('#heroFacts')).toHaveText('5% rain · Swell 1.1 m');
   await expect(page.locator('#status')).toHaveClass(/sr-only/);
-  await page.click('#settings summary');
+  await page.click('#openSettings');
   await expect(page.locator('#updated')).toContainText('Updated');
 });
 
 test('with no medal days it opens on today and says so', async ({ page }) => {
   await openPage(page, { weather: weatherDaily(16, () => ({ rain: 90 })) });
   await expect(page.locator('#dayLabel')).toHaveText('Today');
-  await expect(page.locator('#heroKick')).toHaveText('No medal days yet');
+  await expect(page.locator('#heroNote')).toHaveText('No medal days in the next 16 days');
 });
 
 test('the 16-day forecast is a dropdown; picking a day shows it everywhere', async ({ page }) => {
@@ -61,14 +63,11 @@ test('the 16-day forecast is a dropdown; picking a day shows it everywhere', asy
   const pick = page.locator('#dayPick');
   await expect(pick.locator('option')).toHaveCount(16);
   await expect(pick).toHaveValue('4');                                 // starts on the best day
-  await expect(pick.locator('option').nth(0)).toHaveText(/^Today: 19° /);
-  await expect(pick.locator('option').nth(4)).toHaveText(/^Fri,? 27 Nov: 27° Sunny · Platinum$/);
+  await expect(pick.locator('option[value="0"]')).toHaveText(/^Today: 19° /);
+  await expect(pick.locator('option').nth(0)).toHaveText(/^Fri,? 27 Nov: 27° Sunny · Platinum$/);
   await pick.selectOption('15');
   await expect(page.locator('#dayLabel')).toHaveText(/^Tue,? 8 Dec$/);
   await expect(page.locator('#tideDay')).toHaveText(/Tue,? 8 Dec/);
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);         // back up to the day's summary
-  await page.click('#jumps >> text=Best day');
-  await expect(pick).toHaveValue('4');                                 // stays in step with the rest of the page
 });
 
 test('share sends the day and a link that opens on that beach and day', async ({ page }) => {
@@ -84,14 +83,43 @@ test('share sends the day and a link that opens on that beach and day', async ({
   expect(page.url()).not.toContain('beach=');
 });
 
-test('picking from the dropdown or tapping a best day selects it', async ({ page }) => {
+test('tide chart and settings open as panels; the button, Esc and a tap outside close them', async ({ page }) => {
   await openPage(page);
-  await page.selectOption('#dayPick', '5');
-  await expect(page.locator('#dayLabel')).not.toHaveText('Today');
-  await page.click('#best .day-row >> nth=0');
-  const i = await page.locator('#best .day-row').first().getAttribute('data-i');
-  await expect(page.locator('#dayPick')).toHaveValue(i);
+  const tide = page.locator('#tideSheet'), settings = page.locator('#settings');
+  await expect(tide).toBeHidden(); await expect(settings).toBeHidden();
+  await page.click('#openTide');
+  await expect(page.locator('#tideSvg')).toBeVisible();
+  await page.click('#tideSheet .notice');                       // a tap inside keeps it open
+  await expect(tide).toBeVisible();
+  await page.click('#tideSheet [data-close]');
+  await expect(tide).toBeHidden();
+  await page.click('#openSettings');
+  await page.keyboard.press('Escape');
+  await expect(settings).toBeHidden();
+  await page.click('#openSettings');
+  await page.mouse.click(180, 20);
+  await expect(settings).toBeHidden();
 });
+
+test('beach and day labels are never cut off', async ({ page }) => {
+  await openPage(page);
+  for (const width of [320, 360, 375, 393]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const beach of ['Huia Domain', 'Kaitarakihi']) {
+      await page.selectOption('#loc', beach); await page.waitForFunction((b) => state.key === b, beach);
+      const cut = await page.evaluate(() => [...document.querySelectorAll('.pick .txt')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.textContent));
+      expect(cut, `${beach} at ${width}px`).toEqual([]);
+    }
+  }
+});
+
+for (const [name, size] of [['iPhone', { width: 393, height: 659 }], ['iPhone SE', { width: 375, height: 553 }]]) {
+  test(`the day and both buttons fit on one screen (${name})`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await openPage(page);
+    expect(await page.evaluate(() => document.getElementById('openSettings').getBoundingClientRect().bottom)).toBeLessThanOrEqual(size.height);
+  });
+}
 
 test('resumed page refetches when data is over an hour old', async ({ page }) => {
   const { requests } = await openPage(page);
@@ -128,7 +156,7 @@ for (const [name, use] of [['iPhone SE', devices['iPhone SE']], ['Pixel 7', devi
       for (const beach of ['Piha', 'Huia Domain']) {
         await page.selectOption('#loc', beach); await page.waitForFunction((b) => state.key === b, beach);
         const [sw, iw, clipped] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth,
-          [...document.querySelectorAll('.card, .day-row')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).length]);
+          [...document.querySelectorAll('.pick, .btn, .hero, .sheet')].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).length]);
         expect(sw, beach).toBeLessThanOrEqual(iw);
         expect(clipped, beach).toBe(0);
       }
@@ -136,20 +164,25 @@ for (const [name, use] of [['iPhone SE', devices['iPhone SE']], ['Pixel 7', devi
   });
 }
 
-test('accessibility: no axe violations, days keyboard-focusable', async ({ page }) => {
+test('accessibility: no axe violations, sheets included', async ({ page }) => {
   await openPage(page);
   await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
   for (const beach of ['Piha', 'Huia Domain']) {
     await page.selectOption('#loc', beach); await page.waitForFunction((b) => state.key === b, beach);
     const violations = await page.evaluate(async () => (await axe.run(document)).violations.map((v) => `${v.id}: ${v.nodes.length}`));
     expect(violations, beach).toEqual([]);
-    expect(await page.locator('[data-i]:not([tabindex="0"])').count()).toBe(0);
+    for (const [open, sheet] of [['#openTide', '#tideSheet'], ['#openSettings', '#settings']]) {
+      await page.click(open);
+      const inSheet = await page.evaluate(async (s) => (await axe.run(s)).violations.map((v) => `${v.id}: ${v.nodes.length}`), sheet);
+      expect(inSheet, `${beach} ${sheet}`).toEqual([]);
+      await page.click(`${sheet} [data-close]`);
+    }
   }
 });
 
 test('calendar export: valid structure, folded lines; saved for the external validator', async ({ page }, info) => {
   await openPage(page, { marine: marineSine(16, 13.2, (d) => (d === 3 ? 3.4 : 1)), weather: weatherDaily(16, (i) => ({ code: i % 3 ? 0 : 3 })) });
-  await page.click('#settings summary');
+  await page.click('#openSettings');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#ics')]);
   const ics = fs.readFileSync(await dl.path(), 'utf8');
   const lines = ics.split('\r\n');

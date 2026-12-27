@@ -45,14 +45,14 @@ test('sunny is judged on the tide window hours, not the whole day', async ({ pag
 
 test('settings re-filter days; reversed or empty settings are handled', async ({ page }) => {
   await openPage(page, { marine: marinePeaks(3, [13, 24 + 13, 48 + 16]), weather: weatherDaily(3) });
-  await page.click('#settings summary');
+  await page.click('#openSettings');
   await page.fill('#minTemp', '26'); await page.dispatchEvent('#minTemp', 'change');
   expect((await days(page)).every((d) => !d.sunny)).toBe(true);
   await page.fill('#from', '17:00'); await page.fill('#to', '11:00'); await page.dispatchEvent('#to', 'change');
   expect((await days(page)).map((d) => d.tide)).toEqual([true, true, true]);  // swapped to 11:00–17:00
   await page.fill('#minTemp', ''); await page.dispatchEvent('#minTemp', 'change');
   expect((await days(page)).every((d) => d.sunny)).toBe(true);                 // falls back to 22°
-  await expect(page.locator('#best')).not.toContainText('NaN');
+  await expect(page.locator('body')).not.toContainText('NaN');
 });
 
 test('best days lists the top 4 by score, best first, each tagged with its score band', async ({ page }) => {
@@ -61,12 +61,12 @@ test('best days lists the top 4 by score, best first, each tagged with its score
   const ranked = await page.evaluate(() => state.days.map((d, i) => ({ i, s: d.score })).filter((x) => x.s != null && x.s >= MIN_SCORE)
     .sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.i));
   expect(ranked.length).toBeGreaterThan(4);
-  const shown = await page.locator('#best .day-row').evaluateAll((els) => els.map((e) => +e.dataset.i));
+  const shown = await page.locator('#dayPick optgroup[label="Best days"] option').evaluateAll((els) => els.map((e) => +e.value));
   expect(shown).toEqual(ranked.slice(0, 4));
   expect(shown).not.toContain(1);
   const bands = await page.evaluate((ix) => ix.map((i) => medalFor(state.days[i].score)), ranked.slice(0, 4));
-  await expect(page.locator('#best .medal')).toHaveText(bands.map((m) => m[0].toUpperCase() + m.slice(1)));
-  await expect(page.locator('#bestCount')).toHaveText(`Top 4 of ${ranked.length}`);
+  await expect(page.locator('#dayPick optgroup[label="Best days"] option')).toHaveText(bands.map((m) => new RegExp(`· ${m}$`, 'i')));
+  await expect(page.locator('#dayPick option')).toHaveCount(16);                       // the other days follow, none twice
   await expect(page.locator('#dayPick option', { hasText: /Platinum|Gold|Silver|Bronze/ })).toHaveCount(ranked.length);   // every ranked day carries its medal
 });
 
@@ -119,20 +119,19 @@ test('medal bands: platinum 9–10, gold 7–8, silver 5–6, bronze 3–4, unde
 
 test('best days with fewer than 4 ranked days shows just those', async ({ page }) => {
   await openPage(page, { marine: marineSine(3), weather: weatherDaily(3, (i) => (i === 2 ? { rain: 70 } : {})) });
-  await expect(page.locator('#best .day-row')).toHaveCount(2);
-  await expect(page.locator('#bestCount')).toHaveText('2 days');
-  await expect(page.locator('#best')).not.toContainText('line up');
+  await expect(page.locator('#dayPick optgroup[label="Best days"] option')).toHaveCount(2);
+  await expect(page.locator('main')).not.toContainText('line up');
 });
 
 test('big swell (≥ 2.5 m) is flagged everywhere; small swell is not', async ({ page }) => {
   await openPage(page, { marine: marineSine(3, 13.2, (d) => (d === 2 ? 3.2 : 1.1)), weather: weatherDaily(3) });
   const d = await days(page);
   expect(d.map((x) => x.bigSwell)).toEqual([false, false, true]);
-  await expect(page.locator('#heroSwell')).toHaveText('Swell 1.1 m');
-  await expect(page.locator('#heroSwell .warn-text')).toHaveCount(0);
+  await expect(page.locator('#heroFacts')).toHaveText('5% rain · Swell 1.1 m');
+  await expect(page.locator('#heroFacts .warn-text')).toHaveCount(0);
   await page.selectOption('#dayPick', '2');
-  await expect(page.locator('#heroSwell')).toContainText('Big swell 3.2 m');
-  await expect(page.locator('#heroSwell .warn-text svg.i')).toHaveCount(1);   // line warning icon, not emoji
+  await expect(page.locator('#heroFacts')).toContainText('Big swell 3.2 m');
+  await expect(page.locator('#heroFacts .warn-text svg.i')).toHaveCount(1);   // line warning icon, not emoji
 });
 
 test('wording: no "Beach day", no swim-safety notice, no calendar card', async ({ page }) => {
