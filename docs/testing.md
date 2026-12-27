@@ -27,8 +27,8 @@ Two things keep the gate deterministic:
 - High-tide times within 3 minutes on a known curve, including a tide just before midnight
 - Window edges: 11:00 and 4:00pm count; 4:06pm and 10:54am don't
 - Daily fallback: exactly 22° and 39% rain count; 21.9°, overcast and 40% rain don't
-- Best days: top 4 by score, best first, each tagged with its score band ("Top 4 of N", rainy day out); every ranked
-  day tagged in the dropdown; fewer than 4 shows just those
+- Best days: top 4 by score, best first, each with its score band, leading the day dropdown (rainy day out); every ranked
+  day shows its medal there; fewer than 4 shows just those
 - Medal bands: platinum 9–10, gold 7–8, silver 5–6, bronze 3–4, under 3 none
 - Medal scoring: known inputs give the expected points; rain or too-cold days are out; cloudy days never beat silver
 - Tides within 90 minutes of the window rank for a point less; further out don't
@@ -58,16 +58,17 @@ Two things keep the gate deterministic:
 **UI** (`tests/ui.spec.js`)
 - Opens on Piha with one request for that beach; no All beaches option, Tournament or Medal days card; the picked
   beach is remembered across a reload; an old saved "All beaches" choice falls back to Piha
-- Opens on the best day, with links between it and today; opens on today when no day has a medal
-- Heading shows sky and medal, tide and rain, then swell; "Updated" shows only in Settings, errors stay visible
+- Opens on the best day, with today one pick away; opens on today when no day has a medal
+- Heading shows sky and medal, high tide, then rain and swell; "Updated" shows only in Settings, errors stay visible
 - 16-day forecast dropdown has every day, starts on the best day, and picking one updates the whole page
 - Share sends the day's text and a link that opens on that beach and day
-- Tapping a Best day or picking from the dropdown selects it
+- Tide chart and Settings panels open, and close with the button, Esc or a tap above
+- Beach and day labels never cut off from 320px; the day and both buttons fit on one screen
 - Resumed page re-fetches when data is over an hour old
 - Tide / weather service down → friendly error
 - Missing forecast days and tide gaps render without errors
 - No sideways scroll or clipped content on iPhone SE, Pixel 7, 320px and desktop (a coast beach and a harbour beach)
-- No axe-core accessibility violations; all tappable days keyboard-focusable
+- No axe-core accessibility violations, panels included
 - Calendar export: valid wrapper, `VTIMEZONE`, lines ≤ 75 bytes, unique UIDs, one event per Best day — saved for the external validator
 
 ## Mock helpers (`tests/helpers.js`)

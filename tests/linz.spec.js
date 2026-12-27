@@ -36,7 +36,7 @@ test('harbour beaches without LINZ offsets show weather only, tides marked not s
   const d = await days(page);
   expect(d.every((x) => !x.tide && !x.hasTide && x.wave == null)).toBe(true);
   expect(d.some((x) => x.sunny)).toBe(true);                               // weather still works
-  await expect(page.locator('#best')).toContainText("Tide times for Kaitarakihi aren't set up yet");
+  await expect(page.locator('#heroNote')).toContainText("Tide times for Kaitarakihi aren't set up yet");
   await expect(page.locator('#tideSvg')).toContainText("aren't set up yet");
   expect(errors).toEqual([]);
 });
@@ -48,7 +48,7 @@ test('LINZ offsets: times = Onehunga + offset, full coverage, harbour beach gets
   expect(d.every((x) => x.hasTide)).toBe(true);
   // Refetch Piha: with its LINZ offset set, the marine call asks only for swell.
   requests.length = 0;
-  await page.click('#settings summary'); await page.click('#refresh');
+  await page.click('#openSettings'); await page.click('#refresh');
   await expect.poll(() => requests.length).toBe(2);
   expect(requests.filter((u) => u.includes('sea_level_height_msl'))).toHaveLength(0);
   await expect(page.locator('#tideSrc')).toContainText('Official LINZ prediction (Onehunga −1h 40m)');

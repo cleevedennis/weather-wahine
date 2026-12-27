@@ -43,66 +43,47 @@
   body::after { content: ""; position: fixed; z-index: -1; pointer-events: none; width: 340px; height: 340px;
     top: 10px; right: -130px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' fill='none' stroke='%23f3ead8' stroke-linecap='round'%3E%3Cpath stroke-width='11' d='M40 300C40 185 95 105 185 105C250 105 272 170 236 197C205 220 170 196 186 170C197 152 222 158 217 176'/%3E%3Cpath stroke-width='7' d='M120 300C122 245 150 205 196 205C228 205 240 236 222 250C207 261 190 249 198 236'/%3E%3C/svg%3E") no-repeat center / contain; opacity: .08; }
   .poutama { height: 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cpath d='M0 12V9H3V6H6V3H9V0H12V3H15V6H18V9H21V12Z' fill='%23d9734a'/%3E%3C/svg%3E") repeat-x left center / 24px 12px; opacity: .7; }
-  .brand { text-align: center; font-size: .7rem; font-weight: 700; letter-spacing: .32em; text-transform: uppercase;
-    color: var(--bone); opacity: .85; margin: 10px 0 0; }
-  main { max-width: 560px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 16px 48px; }
+  .brand { font-size: .7rem; font-weight: 700; letter-spacing: .32em; text-transform: uppercase; color: var(--bone); opacity: .85; }
+  main { max-width: 560px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top)) 16px 28px; }
 
-  /* Hero */
-  .hero { position: relative; text-align: center; padding: 10px 0 26px; text-shadow: 0 1px 8px rgba(0,0,0,.12); }
-  .loc-wrap { position: relative; display: inline-flex; align-items: center; gap: 6px; }
-  .loc-wrap select {
-    appearance: none; -webkit-appearance: none; background: transparent; border: 0; color: inherit;
-    font: 400 2rem/1.1 inherit; font-family: inherit; text-align: center; text-align-last: center;
-    cursor: pointer; padding: 0 22px 0 0; max-width: calc(100vw - 136px); field-sizing: content;
-  }
-  .loc-wrap select option { color: #000; font-size: 1rem; }
-  .loc-wrap::after { content: "⌄"; position: absolute; right: 2px; top: -4px; font-size: 1.1rem; opacity: .7; pointer-events: none; }
-  .hero .day-line { font-size: 1.15rem; font-weight: 500; margin-top: 14px; }
-  .hero .kick { color: var(--bone); font-weight: 700; }
-  .hero .kick:not(:empty)::after { content: " · "; }
-  .hero .temp { font-size: 6rem; font-weight: 200; line-height: 1; margin: 4px 0 2px; letter-spacing: -.03em; padding-left: .25em; }
-  .hero .cond { font-size: 1.25rem; font-weight: 500; }
-  .hero .fact { font-size: 1rem; margin-top: 4px; }
-  .share { position: absolute; top: 4px; right: 0; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--glass); color: #fff; cursor: pointer; }
+  .bar { display: flex; align-items: center; justify-content: space-between; height: 44px; }
+  .share { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--glass); color: #fff; cursor: pointer; }
+
+  /* Beach and day dropdowns: a transparent native select covers each box, so the phone's own picker opens */
+  .picks { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 8px; margin-top: 12px; }
+  .pick { position: relative; display: flex; align-items: center; height: 52px; padding: 0 28px 0 14px; border-radius: 14px; font-size: .95rem; font-weight: 600;
+    background: var(--glass) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  .pick:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+  .pick span.txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 1rem; cursor: pointer; }
+  .pick option, .pick optgroup { color: #000; }
+  .kick { color: var(--bone); }
+  .kick:not(:empty)::after { content: " · "; }
+
+  /* The picked day */
+  .hero { text-align: center; padding: 34px 0 30px; text-shadow: 0 1px 8px rgba(0,0,0,.12); }
+  .hero .temp { font-size: 8rem; font-weight: 200; line-height: 1; letter-spacing: -.03em; padding-left: .25em; }
+  .hero .cond { font-size: 1.5rem; font-weight: 500; margin-top: 8px; }
+  .hero .fact { font-size: 1.1rem; margin-top: 3px; }
   body.busy .hero .temp { opacity: .4; }
-  .jumps { display: flex; justify-content: center; gap: 4px 18px; flex-wrap: wrap; margin-top: 12px; font-size: .9rem; color: var(--muted); }
-  .jumps span { cursor: pointer; padding: 6px 0; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.4); }
   .warn-text { color: #ffb8a3; font-weight: 600; white-space: nowrap; }
 
-  /* Glass cards */
-  .card {
-    background: var(--glass); border-radius: 18px; margin-bottom: 12px; padding: 12px 16px 14px;
-    backdrop-filter: blur(24px) saturate(1.15); -webkit-backdrop-filter: blur(24px) saturate(1.15);
-    box-shadow: inset 0 0 0 0.5px rgba(243,234,216,.14);
-  }
+  /* Pop-up panels (native dialogs) for the tide chart and settings */
+  .opens { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .opens .btn { min-height: 52px; border-radius: 14px; background: var(--glass); font-size: 1rem; }
+  .sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto; margin: 0 auto; border: 0; border-radius: 22px 22px 0 0;
+    padding: 12px 16px max(24px, env(safe-area-inset-bottom)); background: #0c2f25; color: var(--text); }
+  .sheet::backdrop { background: rgba(0,0,0,.4); }
+  .sheet-top { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+  .sheet-top .card-h { flex: 1; min-width: 0; min-height: 44px; margin: 0; }
+  .sheet-top .btn { flex: none; min-height: 44px; padding: 0 16px; }
   .card-h { display: flex; align-items: center; gap: 6px; font-size: .75rem; font-weight: 600; letter-spacing: .06em;
     text-transform: uppercase; color: var(--muted); padding-bottom: 11px; margin-bottom: 8px; position: relative; }
   .card-h::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='7'%3E%3Cpath d='M0 7L4 0L8 7Z' fill='%23d9734a'/%3E%3Cpath d='M8 7L12 0L16 7Z' fill='%23f3ead8' fill-opacity='.55'/%3E%3C/svg%3E") repeat-x left bottom / 11px 5px; opacity: .6; }
   .card-h .en { opacity: .65; font-weight: 500; }
   .card-h .right { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 500; }
-  .summary-text { font-size: .95rem; padding: 2px 0 10px; border-bottom: 0.5px solid var(--line); margin-bottom: 6px; }
-
-  /* Day rows (Best days) */
-  .best-rules { font-size: .75rem; color: var(--muted); padding: 0 0 2px; }
-  .day-row { display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 10px; padding: 10px 0; border-top: 0.5px solid var(--line); cursor: pointer; }
-  .day-row .deg { font-size: 1.7rem; font-weight: 600; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-  .deg.hot { color: #ffab73; } .deg.warm { color: var(--sun); } .deg.mild { color: #d5e6c3; } .deg.cool { color: var(--rain); }
-  .day-row .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .day-row .top b { font-size: .95rem; font-weight: 600; line-height: 1.25; }
-  .day-row .why { font-size: .8rem; color: var(--muted); margin-top: 3px; }
-  .day-row .why .i { width: 16px; height: 16px; margin-right: 4px; }
-  .day-pick { width: 100%; min-height: 48px; margin: 4px 0 8px; padding: 10px 40px 10px 14px; border: 0.5px solid var(--line); border-radius: 12px;
-    appearance: none; -webkit-appearance: none; color: var(--text); font: inherit; font-weight: 600; text-overflow: ellipsis; cursor: pointer;
-    background: rgba(255,255,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center; }
-  .day-pick option { color: #000; }
   .i { flex: none; vertical-align: -4px; } .i .s { stroke: var(--sun); } .i .c { stroke: #fff; } .i .t { stroke: var(--tide); } .i .r { stroke: var(--rain); }
-  .day-row.sel .top b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
-  .medal { flex: none; font-size: .6rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
-    border: 1px solid currentColor; border-radius: 999px; padding: 1px 6px; }
-  .medal.platinum { color: var(--platinum); } .medal.gold { color: var(--gold); } .medal.silver { color: var(--silver); } .medal.bronze { color: var(--bronze); }
-  .empty-note { color: var(--muted); font-size: .9rem; padding: 6px 0 2px; }
-
   /* Tide chart */
   .tide-svg { width: 100%; height: auto; display: block; overflow: visible; }
   .tide-svg text { fill: var(--muted); font-size: 10px; font-family: inherit; }
@@ -110,16 +91,9 @@
   .tide-foot { display: flex; justify-content: space-between; font-size: .85rem; color: var(--muted); margin-top: 6px; }
 
   /* Settings */
-  details.card summary { list-style: none; cursor: pointer; }
-  details.card summary::-webkit-details-marker { display: none; }
-  details.card summary .card-h { margin: 0; padding: 0; }
-  details.card:not([open]) summary .card-h::after { display: none; }
-  details.card[open] summary .card-h { padding-bottom: 11px; margin-bottom: 4px; }
-  details.card summary .chev { margin-left: auto; transition: transform .2s; }
-  details.card[open] summary .chev { transform: rotate(90deg); }
   .set-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 0.5px solid var(--line); gap: 12px; }
   .set-row:last-of-type { border-bottom: 0; }
-  .set-row input { font: inherit; color: #fff; background: rgba(0,0,0,.15); border: 0; border-radius: 8px; padding: 5px 8px; text-align: right; width: 7.5rem; color-scheme: dark; }
+  .set-row input { font: inherit; color: #fff; background: rgba(0,0,0,.15); border: 0; border-radius: 8px; padding: 5px 8px; min-height: 44px; text-align: right; width: 7.5rem; color-scheme: dark; }
   .btns { display: flex; gap: 8px; margin-top: 10px; }
   .btn { flex: 1; font: inherit; font-weight: 600; font-size: .95rem; color: #fff; border: 0; border-radius: 12px; padding: 11px;
     background: rgba(243,234,216,.16); cursor: pointer; }
@@ -127,22 +101,27 @@
   .btn.primary { background: #b3532c; }
   .btn.primary:active { background: #c9653b; }
 
-  .status { text-align: center; color: var(--muted); font-size: .85rem; margin: 2px 0 14px; min-height: 1.2em; }
+  .status { text-align: center; color: var(--muted); font-size: .85rem; margin: 0 0 14px; }
+  .status:empty { display: none; }
   .status.error { color: #ffd0d0; }
   .status.offline { color: var(--sun); }
-  footer { font-size: .75rem; color: var(--muted); text-align: center; padding: 10px 8px 0; line-height: 1.5; }
+  footer { font-size: .75rem; color: var(--muted); text-align: center; padding: 22px 8px 0; line-height: 1.5; }
+  footer summary { min-height: 44px; display: inline-flex; align-items: center; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  footer summary::-webkit-details-marker { display: none; }
   footer a { color: var(--bone); }
   footer .poutama { margin: 0 -16px 14px; }
 
-  .skeleton { opacity: .5; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  [data-i]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  :is(button, summary, a, input):focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .notice { font-size: .8rem; color: var(--muted); padding-top: 8px; }
   @media (max-width: 380px) {
-    .hero .temp { font-size: 5rem; }
+    .hero .temp { font-size: 6.5rem; }
     .card-h .en { display: none; }
-    .day-row { grid-template-columns: 46px minmax(0, 1fr); gap: 8px; }
-    .day-row .deg { font-size: 1.45rem; }
+    .picks { gap: 6px; }
+    .pick { font-size: .84rem; padding: 0 24px 0 10px; background-position: right 9px center; }
+  }
+  @media (max-width: 340px) {
+    .picks { grid-template-columns: minmax(0, 1fr); }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -150,61 +129,67 @@
 <body data-sky="clear">
 <div class="poutama" aria-hidden="true"></div>
 <main>
-  <div class="brand" aria-hidden="true">Weather Wahine</div>
   <h1 class="sr-only">Weather Wahine – West Auckland tides and sunny days</h1>
-  <section class="hero" id="hero">
-    <div class="loc-wrap"><select id="loc" aria-label="Beach"></select></div>
-    <button class="share" id="share" aria-label="Share this day" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg></button>
-    <div class="day-line"><span class="kick" id="heroKick"></span><span id="dayLabel">Today</span></div>
+  <div class="bar"><div class="brand" aria-hidden="true">Weather Wahine</div>
+    <button class="share" id="share" aria-label="Share this day" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg></button></div>
+  <div class="picks">
+    <div class="pick"><span class="txt" id="locLabel" aria-hidden="true"></span><select id="loc" aria-label="Beach"></select></div>
+    <div class="pick"><span class="txt" aria-hidden="true"><span class="kick" id="heroKick"></span><span id="dayLabel">Loading…</span></span><select id="dayPick" aria-label="Day, best days first" disabled></select></div>
+  </div>
+
+  <section class="hero" id="hero" aria-label="The day you picked">
     <div class="temp" id="heroTemp">--°</div>
     <div class="cond" id="heroCond">Loading…</div>
     <div class="fact" id="heroTide">&nbsp;</div>
-    <div class="fact" id="heroSwell">&nbsp;</div>
-    <div class="jumps" id="jumps"></div>
+    <div class="fact" id="heroFacts">&nbsp;</div>
+    <div class="notice" id="heroNote"></div>
   </section>
 
   <div class="status" id="status"></div>
 
-  <section class="card" id="bestCard">
-    <div class="card-h">Ngā rā pai <span class="en">· Best days</span><span class="right" id="bestCount"></span></div>
-    <div id="best"><div class="empty-note">Loading…</div></div>
-  </section>
+  <div class="opens">
+    <button class="btn" id="openTide" aria-haspopup="dialog">Tide chart</button>
+    <button class="btn" id="openSettings" aria-haspopup="dialog">Settings</button>
+  </div>
 
-  <section class="card" id="tideCard">
-    <div class="card-h">Te tai <span class="en">· Tide</span><span class="right" id="tideDay"></span></div>
+  <dialog class="sheet" id="tideSheet" aria-labelledby="tideSheetTitle">
+    <div class="sheet-top">
+      <h2 class="card-h" id="tideSheetTitle">Te tai <span class="en">· Tide</span><span class="right" id="tideDay"></span></h2>
+      <button class="btn" data-close>Close</button>
+    </div>
     <svg class="tide-svg" id="tideSvg" viewBox="0 0 340 130" role="img" aria-label="Tide height through the day"></svg>
     <div class="tide-foot"><span id="tideHighs"></span><span id="tideWin"></span></div>
     <div class="notice" id="tideSrc"></div>
-  </section>
+  </dialog>
 
-  <section class="card" id="listCard">
-    <div class="card-h">Matapae huarere <span class="en">· 16-day forecast</span></div>
-    <select class="day-pick" id="dayPick" aria-label="Pick a day" disabled><option>Loading…</option></select>
-  </section>
-
-  <details class="card" id="settings">
-    <summary><div class="card-h">Tautuhinga <span class="en">· Settings</span><span class="chev">›</span></div></summary>
-    <div class="set-row"><span>High tide from</span><input type="time" id="from" value="11:00"></div>
-    <div class="set-row"><span>High tide until</span><input type="time" id="to" value="16:00"></div>
-    <div class="set-row"><span>Minimum temp (°C)</span><input type="number" id="minTemp" value="22" step="1" inputmode="numeric"></div>
+  <dialog class="sheet" id="settings" aria-labelledby="settingsTitle">
+    <div class="sheet-top">
+      <h2 class="card-h" id="settingsTitle">Tautuhinga <span class="en">· Settings</span></h2>
+      <button class="btn" data-close>Close</button>
+    </div>
+    <label class="set-row"><span>High tide from</span><input type="time" id="from" value="11:00"></label>
+    <label class="set-row"><span>High tide until</span><input type="time" id="to" value="16:00"></label>
+    <label class="set-row"><span>Minimum temp (°C)</span><input type="number" id="minTemp" value="22" step="1" inputmode="numeric"></label>
     <div class="notice" id="updated"></div>
     <div class="btns">
       <button class="btn" id="refresh">↻ Refresh</button>
       <button class="btn primary" id="ics">⤓ Add to calendar</button>
     </div>
-  </details>
+  </dialog>
 
   <footer>
     <div class="poutama" aria-hidden="true"></div>
+    <div>Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) ·
+      Tides: <a href="https://www.linz.govt.nz/" target="_blank" rel="noopener">Toitū Te Whenua LINZ</a> (CC BY 4.0)</div>
+    <details id="about"><summary>How days are scored, and tide accuracy</summary>
     Tides: official LINZ predictions (Onehunga plus each beach's LINZ time difference; on a given day the real time can
     differ by up to about half an hour) — check
     <a href="https://www.linz.govt.nz/products-services/tides-and-tidal-streams/tide-predictions" target="_blank" rel="noopener">LINZ tide tables</a>
     before you go. Forecasts beyond ~7 days are a rough guide.<br>
     Medals score each day out of 10, mostly on temperature: up to 5 for warmth against your min temp, 2 for sun
     (cloud loses 2), 2 for a high tide in your window (1 if within 90 minutes of it), 1 for a low rain chance, and 1 off
-    for swell of 2.5 m+. Platinum 9–10, gold 7–8, silver 5–6, bronze 3–4.<br>
-    Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) ·
-    tide tables © <a href="https://www.linz.govt.nz/" target="_blank" rel="noopener">Toitū Te Whenua LINZ</a> (CC BY 4.0)
+    for swell of 2.5 m+. Platinum 9–10, gold 7–8, silver 5–6, bronze 3–4.
+    </details>
   </footer>
 </main>
 
@@ -235,7 +220,7 @@ const TZ = "Pacific/Auckland";
 const DAYS = 16;
 const BIG_SWELL_M = 2.5;   // waves at or above this get a surf warning
 const MAX_RAIN = 40;       // window rain chance must be under this (%) for a day to count as sunny
-const BEST_SHOWN = 4;      // how many ranked days the Best days panel lists
+const BEST_SHOWN = 4;      // how many ranked days lead the day dropdown (and go in the calendar export)
 const MEDALS = ["platinum", "gold", "silver", "bronze"];   // best first
 const MIN_SCORE = 3;       // a day needs at least this many points (of 10) to be ranked
 const TIDE_SHOULDER = 90;  // minutes: a high tide this close to the window still counts, for fewer points
@@ -243,7 +228,6 @@ const TIDE_HOURS = 120;    // weather is judged this many minutes either side of
 const MEDAL_SCHEME = "temp10";   // recorded by tools/capture_forecasts.mjs; change it whenever the scoring changes
 // Medals are score bands, the same on every screen: platinum 9–10, gold 7–8, silver 5–6, bronze 3–4.
 const medalFor = (score) => (score == null || score < MIN_SCORE ? null : score >= 9 ? "platinum" : score >= 7 ? "gold" : score >= 5 ? "silver" : "bronze");
-const windowLabel = () => `${fmtTime(settings().from).replace(":00", "")}–${fmtTime(settings().to).replace(":00", "")}`;
 const WMO = {
   0: ["Clear", "sun", "clear"], 1: ["Mainly Clear", "partly", "clear"], 2: ["Partly Cloudy", "partly", "partly"],
   3: ["Cloudy", "cloud", "overcast"], 45: ["Fog", "fog", "overcast"], 48: ["Fog", "fog", "overcast"],
@@ -445,26 +429,28 @@ function analyse(data) {
 
 /* ---------- render ---------- */
 const skyWord = (code) => (code <= 1 ? "Sunny" : wmo(code)[0]);
-const jump = (i, text) => `<span data-i="${i}">${text}</span>`;
 const shortDate = (d) => fmtDate(d.date, { weekday: "short", day: "numeric", month: "short" });
 function renderHero() {
   const d = state.days[state.sel], i = state.sel, top = state.ranked[0];
   document.body.dataset.sky = d.hasWeather ? wmo(d.winCode)[2] : "overcast";
-  $("heroKick").textContent = !top ? "No medal days yet" : top.i === i ? "Best day" : "";
+  $("locLabel").textContent = currentLoc().name;
+  $("heroKick").textContent = top?.i === i ? "Best day" : "";
   $("dayLabel").textContent = i === 0 ? "Today" : shortDate(d);
   $("heroTemp").textContent = d.hasWeather ? `${Math.round(d.winTemp)}°` : "--°";
   $("heroCond").textContent = d.hasWeather ? skyWord(d.winCode) + (d.medal ? ` · ★ ${cap(d.medal)}` : "") : "No forecast yet";
-  const tide = d.best ? `High tide ${fmtTime(d.best.mins)}` : d.hasTide ? "No high tide in reach" : "";
-  $("heroTide").textContent = [tide, d.winRain != null ? `${d.winRain}% rain` : ""].filter(Boolean).join(" · ");
-  $("heroSwell").innerHTML = d.wave == null ? "" : d.bigSwell ? `<span class="warn-text">${icon("warn")} Big swell ${d.wave.toFixed(1)} m</span>` : `Swell ${d.wave.toFixed(1)} m`;
+  $("heroTide").textContent = d.best ? `High tide ${fmtTime(d.best.mins)}` : d.hasTide ? "No high tide in reach" : "";
+  const facts = [];
+  if (d.winRain != null) facts.push(`${d.winRain}% rain`);
+  if (d.wave != null) facts.push(d.bigSwell ? `<span class="warn-text">${icon("warn")} Big swell ${d.wave.toFixed(1)} m</span>` : `Swell ${d.wave.toFixed(1)} m`);
+  $("heroFacts").innerHTML = facts.join(" · ");
+  const lastTide = state.days.findLast((x) => x.hasTide);
+  $("heroNote").textContent = state.tideSource === "pending" ? `Tide times for ${currentLoc().name} aren't set up yet, so its days can't be ranked.`
+    : lastTide && lastTide !== state.days.at(-1) ? `Tide forecast runs to ${shortDate(lastTide)}; later days can't be ranked yet.`
+    : !top ? `No medal days in the next ${state.days.length} days` : "";
   $("share").hidden = !d.hasWeather;
-  const now = state.days[0], j = [];
-  if (i !== 0 && now.hasWeather) j.push(jump(0, `Today: ${Math.round(now.winTemp)}°, ${skyWord(now.winCode).toLowerCase()}`));
-  if (top && top.i !== i) j.push(jump(top.i, `Best day: ${top.i === 0 ? "today" : shortDate(top.d)}, ${Math.round(top.d.winTemp)}°`));
-  $("jumps").innerHTML = j.join("");
 }
 
-// Every day scoring MIN_SCORE+ gets its band's medal; ranked best first (ties → earlier date). Best days shows the top 4.
+// Every day scoring MIN_SCORE+ gets its band's medal; ranked best first (ties → earlier date). The day dropdown leads with the top 4.
 function rankDays(days) {
   days.forEach((d) => (d.medal = medalFor(d.score)));
   const now = nowNZ();
@@ -473,38 +459,6 @@ function rankDays(days) {
 }
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
-const warmth = (temp, min) => (temp >= min + 3 ? "hot" : temp >= min ? "warm" : temp >= min - 3 ? "mild" : "cool");
-// Best days row: temperature, day + medal, then why it ranks where it does.
-function dayRow(d, i) {
-  const day = i === 0 ? `Today, ${fmtDate(d.date, { day: "numeric", month: "short" })}` : shortDate(d);
-  const t = d.hasWeather ? Math.round(d.winTemp) : null;
-  const why = d.hasWeather ? [skyWord(d.winCode)] : ["No forecast yet"];
-  if (d.best) why.push(`high ${fmtTime(d.best.mins)}`);
-  else if (d.hasTide) why.push("no high tide in reach");
-  if (d.winRain != null) why.push(`${d.winRain}% rain`);
-  if (d.bigSwell) why.push(`<span class="warn-text">${d.wave.toFixed(1)}m swell</span>`);
-  return `<div class="day-row${d.hasWeather ? "" : " skeleton"}${i === state.sel ? " sel" : ""}" data-i="${i}">
-      <span class="deg ${t == null ? "" : warmth(t, settings().minTemp)}">${t == null ? "–" : `${t}°`}</span>
-      <div><div class="top"><b>${day}</b>${d.medal ? `<span class="medal ${d.medal}">${cap(d.medal)}</span>` : ""}</div>
-      <div class="why">${d.hasWeather ? icon(wmo(d.winCode)[1]) : ""}${why.join(" · ")}</div></div>
-    </div>`;
-}
-
-function renderBest() {
-  const ranked = state.ranked || [];
-  const best = ranked.slice(0, BEST_SHOWN);
-  const lastTide = [...state.days].reverse().find((d) => d.hasTide);
-  const notice = state.tideSource === "pending"
-    ? `<div class="notice">Tide times for ${currentLoc().name} aren't set up yet — they need its official LINZ tide offset.</div>`
-    : lastTide && lastTide !== state.days.at(-1)
-    ? `<div class="notice">Tide forecast runs to ${fmtDate(lastTide.date, { weekday: "short", day: "numeric", month: "short" })}; later days can't be ranked yet.</div>` : "";
-  $("bestCount").textContent = ranked.length > best.length ? `Top ${best.length} of ${ranked.length}`
-    : ranked.length ? `${ranked.length} day${ranked.length > 1 ? "s" : ""}` : "";
-  const rules = `<div class="best-rules">Warm, sunny days with a high tide near ${windowLabel()}</div>`;
-  $("best").innerHTML = rules + (best.length ? best.map(({ d, i }) => dayRow(d, i)).join("")
-    : `<div class="empty-note">No days rank in the next ${state.days.length} days.</div>`) + notice;
-}
-
 function renderTide() {
   const d = state.days[state.sel];
   const svg = $("tideSvg");
@@ -557,33 +511,21 @@ function renderTide() {
     : "Open-Meteo tide model (estimate; can be about an hour out)";
 }
 
-// The 16-day forecast is a dropdown of days; picking one shows it at the top of the page.
+// The day dropdown: the best days first, then the rest of the 16 days in date order.
 function dayOption(d, i) {
   const bits = [`${i === 0 ? "Today" : shortDate(d)}: ${d.hasWeather ? `${Math.round(d.winTemp)}° ${skyWord(d.winCode)}` : "no forecast yet"}`];
   if (d.medal) bits.push(cap(d.medal));
   return new Option(bits.join(" · "), i, false, i === state.sel);
 }
-function renderList() {
-  $("dayPick").replaceChildren(...state.days.map(dayOption));
+function renderDays() {
+  const best = state.ranked.slice(0, BEST_SHOWN).map((r) => r.i);
+  const group = (label, ix) => { const g = document.createElement("optgroup"); g.label = label; g.append(...ix.map((i) => dayOption(state.days[i], i))); return g; };
+  const rest = state.days.map((_, i) => i).filter((i) => !best.includes(i));
+  $("dayPick").replaceChildren(...(best.length ? [group("Best days", best)] : []), ...(rest.length ? [group(best.length ? "Other days" : "Days", rest)] : []));
   $("dayPick").disabled = false;
 }
 
-function renderAll() { renderHero(); renderBest(); renderTide(); renderList(); }
-
-function select(i) {
-  state.sel = state.pick = i; renderAll();
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}
-document.addEventListener("keydown", (e) => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[data-i]")) { e.preventDefault(); e.target.click(); }
-});
-// make every tappable day keyboard-focusable after each render
-new MutationObserver(() => document.querySelectorAll("[data-i]:not([tabindex])").forEach((el) => { el.tabIndex = 0; el.setAttribute("role", "button"); }))
-  .observe(document.querySelector("main"), { childList: true, subtree: true });
-document.addEventListener("click", (e) => {
-  const el = e.target.closest("[data-i]");
-  if (el && state.days.length) select(Number(el.dataset.i));
-});
+function renderAll() { renderHero(); renderTide(); renderDays(); }
 
 /* ---------- calendar export ---------- */
 // iCalendar lines must be at most 75 bytes; longer ones continue on the next line after a space.
@@ -627,6 +569,7 @@ const nowNZ = () => toMin(new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour:
 const currentLoc = () => LOCATIONS.find((l) => l.name === $("loc").value) || LOCATIONS.find((l) => l.name === DEFAULT_LOC);
 async function update(force) {
   const loc = currentLoc();
+  $("locLabel").textContent = loc.name;
   savePrefs();
   const st = $("status"); st.className = "status sr-only";   // routine updates are announced, not shown; problems are
   document.body.classList.add("busy");
@@ -653,8 +596,9 @@ async function update(force) {
     }
   } catch (e) {
     st.className = "status error";
-    st.textContent = `Couldn't load the forecast — ${e.message}. Tap Refresh to try again.`;
+    st.textContent = `Couldn't load the forecast — ${e.message}. Refresh in Settings to try again.`;
     $("heroCond").textContent = "Offline";
+    if (!state.days.length) $("dayLabel").textContent = "No forecast";
   }
   document.body.classList.remove("busy");
 }
@@ -671,7 +615,12 @@ const link = new URLSearchParams(location.search);
 let linkDay = link.get("day");
 if (LOCATIONS.some((l) => l.name === link.get("beach"))) $("loc").value = link.get("beach");
 if (link.has("beach") || link.has("day")) history.replaceState(null, "", location.pathname);
-$("dayPick").addEventListener("change", (e) => select(Number(e.target.value)));
+$("dayPick").addEventListener("change", (e) => { state.sel = state.pick = Number(e.target.value); renderAll(); });
+for (const [btn, sheet] of [["openTide", "tideSheet"], ["openSettings", "settings"]]) {
+  $(btn).addEventListener("click", () => $(sheet).showModal());
+  // Close with the button or a tap outside the panel (Esc works too).
+  $(sheet).addEventListener("click", (e) => { if (e.target.closest("[data-close]") || (e.target === $(sheet) && e.clientY < $(sheet).getBoundingClientRect().top)) $(sheet).close(); });
+}
 $("loc").addEventListener("change", () => { state.pick = null; update(false); });
 for (const id of ["from", "to", "minTemp"]) $(id).addEventListener("change", () => update(false));
 $("share").addEventListener("click", async () => {
@@ -690,7 +639,7 @@ $("share").addEventListener("click", async () => {
     st.className = "status error"; st.textContent = "Couldn't share from this browser.";
   }
 });
-$("refresh").addEventListener("click", () => update(true));
+$("refresh").addEventListener("click", () => { $("settings").close(); update(true); });   // closed so any error is visible
 // Offline support for the Home Screen app (needs http/https; skipped when opened from disk).
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
