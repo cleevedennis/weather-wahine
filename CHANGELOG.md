@@ -68,6 +68,7 @@
 
 ### Tooling
 - `/tweak` Claude Code skill for shipping batches of small changes (`.claude/skills/tweak/SKILL.md`).
+- `/tweak` now runs a code review before opening a PR that touches scoring, tide data or the workflows.
 
 ### Changed
 - **All beaches now use official LINZ tide times** (NZ Nautical Almanac secondary-port differences from Onehunga).
