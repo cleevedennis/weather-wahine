@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Weather Wahine">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="description" content="West Coast high tides and sunny days, West Auckland">
+<meta name="description" content="High tides and sunny days for West Auckland and east coast beaches, Auckland to Tutukaka">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -129,7 +129,7 @@
 <body data-sky="clear">
 <div class="poutama" aria-hidden="true"></div>
 <main>
-  <h1 class="sr-only">Weather Wahine – West Auckland tides and sunny days</h1>
+  <h1 class="sr-only">Weather Wahine – beach tides and sunny days</h1>
   <div class="bar"><div class="brand" aria-hidden="true">Weather Wahine</div>
     <button class="share" id="share" aria-label="Share this day" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg></button></div>
   <div class="picks">
@@ -182,7 +182,7 @@
     <div>Weather: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0) ·
       Tides: <a href="https://www.linz.govt.nz/" target="_blank" rel="noopener">Toitū Te Whenua LINZ</a> (CC BY 4.0)</div>
     <details id="about"><summary>How days are scored, and tide accuracy</summary>
-    Tides: official LINZ predictions (Onehunga plus each beach's LINZ time difference; on a given day the real time can
+    Tides: official LINZ predictions (the nearest main port, Onehunga, Auckland or Marsden Point, plus each beach's LINZ time difference; on a given day the real time can
     differ by up to about half an hour) — check
     <a href="https://www.linz.govt.nz/products-services/tides-and-tidal-streams/tide-predictions" target="_blank" rel="noopener">LINZ tide tables</a>
     before you go. Forecasts beyond ~7 days are a rough guide.<br>
@@ -196,7 +196,7 @@
 <script src="tides-data.js"></script>
 <script>
 // Beaches, grouped as shown in the picker. Coordinates are approximate (weather is forecast on a ~1–2 km grid).
-// linz: LINZ secondary-port mean time differences from Onehunga, in minutes (hw = high water, lw = low water;
+// linz: LINZ secondary-port mean time differences from `port` (Onehunga unless named), in minutes (hw = high water, lw = low water;
 //   e.g. -0045 → -45), from the NZ Nautical Almanac table in data/NZNA_Secondary-ports-2026-27.csv. Beaches without
 //   their own row use the nearest port. When set, tides come from the bundled LINZ tables (tides-data.js);
 //   when null, coast beaches fall back to the Open-Meteo model.
@@ -211,8 +211,17 @@ const ALL_LOCATIONS = [
   { name: "Piha", group: "West Coast", lat: -36.954, lon: 174.469, linz: { hw: -45, lw: -35 } },        // LINZ 6375b (approximate)
   { name: "Te Henga", group: "West Coast", lat: -36.887, lon: 174.442, linz: { hw: -40, lw: -50 } },    // LINZ 6375d (approximate)
   { name: "Muriwai", group: "West Coast", lat: -36.829, lon: 174.424, linz: { hw: -40, lw: -30 } },     // LINZ 6375e (approximate)
+  // East Coast, south to north. Tides come from the port named here instead of Onehunga.
+  { name: "Tāwharanui", group: "East Coast", lat: -36.362, lon: 174.821, linz: { hw: -12, lw: -1, port: "Auckland" } },         // Anchor Bay; no own row: LINZ 6396b Leigh (nearest open coast)
+  { name: "Langs Beach", group: "East Coast", lat: -36.046, lon: 174.534, linz: { hw: 4, lw: 2, port: "Marsden Point" } },      // no own row: LINZ 6396a Mangawhai Heads (nearest)
+  { name: "Matapōuri", group: "East Coast", lat: -35.565, lon: 174.507, linz: { hw: -15, lw: -10, port: "Marsden Point" } },    // Tutukaka Coast, no own rows: LINZ 6393 Tutukaka Harbour (nearest)
+  { name: "Whale Bay", group: "East Coast", lat: -35.558, lon: 174.500, linz: { hw: -15, lw: -10, port: "Marsden Point" } },
+  { name: "Woolleys Bay", group: "East Coast", lat: -35.562, lon: 174.491, linz: { hw: -15, lw: -10, port: "Marsden Point" } },
+  { name: "Sandy Bay", group: "East Coast", lat: -35.545, lon: 174.475, linz: { hw: -15, lw: -10, port: "Marsden Point" } },
 ];
-const usesLinz = (l) => l.linz?.hw != null && !!window.LINZ_TIDES;
+const linzPort = (l) => l.linz?.port || "Onehunga";
+const linzTable = (l) => linzPort(l) === "Onehunga" ? window.LINZ_TIDES : window.LINZ_TIDES?.others?.[linzPort(l)];
+const usesLinz = (l) => l.linz?.hw != null && !!linzTable(l);
 const tidesPending = (l) => l.harbour && !usesLinz(l);   // harbour beach still waiting for its LINZ offset
 const LOCATIONS = ALL_LOCATIONS;
 const DEFAULT_LOC = "Piha";      // used when a beach is needed but none is picked
@@ -337,13 +346,13 @@ async function fetchData(loc) {
 
 const isFresh = (c) => c && Date.now() - c.fetchedAt < FRESH_MS;
 
-// Tides from the bundled LINZ tables: shift Onehunga extremes by the beach's secondary-port
+// Tides from the bundled LINZ tables: shift the standard port's extremes by the beach's secondary-port
 // differences, then draw a smooth curve between them (cosine interpolation, 20-min steps).
 const naive = (iso) => Date.parse(iso + ":00Z") / 60000;            // local time as plain minutes
 const naiveIso = (m) => new Date(m * 60000).toISOString().slice(0, 16);
 function linzTides(loc, dates) {
   const start = naive(dates[0] + "T00:00") - 24 * 60, end = naive(dates.at(-1) + "T23:59") + 24 * 60;
-  const ev = window.LINZ_TIDES.events
+  const ev = linzTable(loc).events
     .map(([t, h, hi]) => [naive(t) + (hi ? loc.linz.hw : (loc.linz.lw ?? loc.linz.hw)), h, hi])
     .filter(([m]) => m >= start && m <= end);
   const highs = ev.filter((e) => e[2]).map(([m, h]) => ({ date: naiveIso(m).slice(0, 10), mins: m % 1440, height: h }));
@@ -507,7 +516,7 @@ function renderTide() {
   $("tideHighs").textContent = d.highs.length ? `High: ${d.highs.map((t) => fmtTime(t.mins)).join(" · ")}` : "";
   $("tideWin").textContent = d.tide ? "✓ In your window" : d.best ? "✓ Just outside your window" : "Not in window";
   $("tideSrc").textContent = state.tideSource === "LINZ"
-    ? `Official LINZ prediction (Onehunga ${fmtOffset(currentLoc().linz.hw)})`
+    ? `Official LINZ prediction (${linzPort(currentLoc())} ${fmtOffset(currentLoc().linz.hw)})`
     : "Open-Meteo tide model (estimate; can be about an hour out)";
 }
 

@@ -25,5 +25,5 @@
 ## Later
 - [ ] Optional, only if wanted: App Store version (Capacitor + widget/notifications/EventKit, Apple Developer
       account, Mac or Xcode Cloud) — see docs/decisions.md #11.
-- [ ] Before end of 2027: add Onehunga 2028 LINZ table (steps in docs/tides.md). The daily canary will warn 90 days ahead.
+- [ ] Before end of 2027: add the 2028 LINZ tables for Onehunga, Auckland and Marsden Point (steps in docs/tides.md). The daily canary will warn 90 days ahead.
 - [ ] Note: re-importing the .ics updates matching days, but days that stop qualifying stay in your calendar — delete old ones.

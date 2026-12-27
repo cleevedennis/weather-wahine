@@ -8,7 +8,7 @@ test('every beach loads real data with plausible tides, weather and swell', asyn
   const errors = []; page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/index.html');
   const names = await page.locator('#loc option').allTextContents();
-  expect(names).toHaveLength(8);
+  expect(names).toHaveLength(14);
   for (const n of names) {
     if ((await page.inputValue('#loc')) !== n) await page.selectOption('#loc', n);
     await page.waitForFunction((n) => (state.key === n && /Updated/.test(document.getElementById('status').textContent)) || /Couldn't/.test(document.getElementById('status').textContent), n, { timeout: 30_000 });

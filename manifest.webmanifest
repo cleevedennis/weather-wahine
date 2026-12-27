@@ -1,7 +1,7 @@
 {
   "name": "Weather Wahine",
   "short_name": "Weather Wahine",
-  "description": "West Coast high tides and sunny days, West Auckland",
+  "description": "High tides and sunny days for West Auckland and east coast beaches, Auckland to Tutukaka",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

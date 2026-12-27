@@ -1,6 +1,6 @@
 # Weather Wahine
 
-A single-page calendar for West Auckland's West Coast beaches that shows, for the next 16 days:
+A single-page calendar for West Auckland and upper North Island east coast beaches that shows, for the next 16 days:
 
 - 🌊 **High tides inside your window** (default 11am–4pm)
 - ☀️ **Sunny, warm weather during that window** (default 22°C+, sunny or partly cloudy, rain chance under 40%)
@@ -8,8 +8,8 @@ A single-page calendar for West Auckland's West Coast beaches that shows, for th
 - ★ **Medals** platinum, gold, silver and bronze by score
 - ⚠️ **Big swell warnings** (2.5 m+ waves)
 
-Beaches: **West Coast** — Whatipu, Karekare, Piha, Te Henga (Bethells), Muriwai — and **Manukau Harbour** — Huia Domain,
-Kaitarakihi, Cornwallis. Tide times come from official LINZ predictions for every beach. Matching days can be downloaded as an `.ics` file for Outlook, Google or Apple Calendar.
+Beaches: **West Coast** — Whatipu, Karekare, Piha, Te Henga (Bethells), Muriwai; **Manukau Harbour** — Huia Domain,
+Kaitarakihi, Cornwallis; and **East Coast** — Tāwharanui, Langs Beach, Matapōuri, Whale Bay, Woolleys Bay, Sandy Bay. Tide times come from official LINZ predictions for every beach. Matching days can be downloaded as an `.ics` file for Outlook, Google or Apple Calendar.
 
 > Medals rank the tide and weather — **not** whether it's safe to swim. West Coast beaches have strong rips and big surf.
 > Swim between the flags at patrolled beaches and check [Safeswim](https://safeswim.org.nz/).

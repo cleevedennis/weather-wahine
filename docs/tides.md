@@ -4,7 +4,7 @@
 
 | Source | Accuracy | Range | Used when |
 |---|---|---|---|
-| **LINZ** official predictions (Onehunga standard port + secondary-port offset) | Official | Whole bundled period (currently 2026–2027) | The beach has `linz.hw` set |
+| **LINZ** official predictions (standard port + secondary-port offset) | Official | Whole bundled period (currently 2026–2027) | The beach has `linz.hw` set |
 | **Open-Meteo** tide model (`sea_level_height_msl`) | About **an hour early** on the West Coast; **wrong inside harbours** | ~9 days | No LINZ offset (fallback only; every beach has one now) |
 
 ## What we measured (23 Nov 2026)
@@ -25,8 +25,8 @@ Comparing the model against LINZ's official Onehunga table for 23–30 Nov 2026:
 
 ## Offsets in use
 
-From the NZ Nautical Almanac secondary-ports table, 2026–27 (`data/NZNA_Secondary-ports-2026-27.csv`), all relative to
-**Onehunga** (LINZ port 6375). LINZ marks the West Coast beach rows as *approximate*.
+From the NZ Nautical Almanac secondary-ports table, 2026–27 (`data/NZNA_Secondary-ports-2026-27.csv`), relative to
+**Onehunga** (LINZ port 6375) except the East Coast rows further down. LINZ marks the West Coast beach rows as *approximate*.
 
 | Beach | LINZ row | HW | LW | Note |
 |---|---|---|---|---|
@@ -39,6 +39,18 @@ From the NZ Nautical Almanac secondary-ports table, 2026–27 (`data/NZNA_Second
 | Te Henga | 6375d Te Henga / Bethells Beach | −40 | −50 | approximate (LINZ) |
 | Muriwai | 6375e Muriwai Beach | −40 | −30 | approximate (LINZ) |
 
+East Coast beaches use a different standard port, named in `linz.port`. None has its own LINZ row, so each uses the
+nearest listed open-coast port:
+
+| Beach | Standard port | LINZ row | HW | LW |
+|---|---|---|---|---|
+| Tāwharanui | Auckland (6400) | 6396b Leigh | −12 | −1 |
+| Langs Beach | Marsden Point (6394) | 6396a Mangawhai Heads | +4 | +2 |
+| Matapōuri, Whale Bay, Woolleys Bay, Sandy Bay | Marsden Point (6394) | 6393 Tutukaka Harbour | −15 | −10 |
+
+Checked against the Open-Meteo model for 9 days from 27 Dec 2026: Whale Bay and Tāwharanui agree within 10 minutes; at
+Langs Beach the model runs 14–29 minutes earlier than these LINZ times.
+
 These are **mean** differences. LINZ also gives a range (e.g. Cornwallis HW −42 to +31 min), so on a given day the
 real time can differ by up to about half an hour, depending on springs and neaps. Still far closer than the model.
 
@@ -47,8 +59,9 @@ real time can differ by up to about half an hour, depending on springs and neaps
 LINZ publishes **secondary ports** as time differences from a standard port. Find them at
 linz.govt.nz → Tides and tidal streams → Tide predictions → **Secondary ports**.
 
-1. Find the row (e.g. Huia, Manukau Harbour Entrance). Check its standard port is **Onehunga** — if not, that port's
-   CSV must be bundled too.
+1. Find the row (e.g. Huia, Manukau Harbour Entrance). Check its standard port: Onehunga, Auckland and Marsden Point are
+   bundled. For Auckland or Marsden Point add `port: "Auckland"` (or `"Marsden Point"`) after `lw`; any other port's CSVs
+   must be bundled first (below).
 2. Convert the high-water (and low-water) time differences to minutes: `-1h 34m` → `-94`, `+0h 20m` → `20`.
 3. Edit `ALL_LOCATIONS` in `index.html`:
 
@@ -76,19 +89,22 @@ Update the expected beach list in `tests/linz.spec.js`.
 The daily canary fails **90 days** before the bundled data ends. To add a year:
 
 ```bash
-curl -o data/Onehunga_2028.csv "https://static.charts.linz.govt.nz/tide-tables/maj-ports/csv/Onehunga%202028.csv"
-python3 tools/linz_to_js.py data/Onehunga_*.csv
+for p in "Onehunga" "Auckland" "Marsden Point"; do
+  curl -o "data/${p/ /-}_2028.csv" "https://static.charts.linz.govt.nz/tide-tables/maj-ports/csv/${p/ /%20}%202028.csv"
+done
+python3 tools/linz_to_js.py data/*_20??.csv   # always pass every port together
 python3 tools/check_tide_data.py
 npm test
 ```
 
-Older years can be removed from `data/` to keep `tides-data.js` small (~37 KB per year).
+Older years can be removed from `data/` to keep `tides-data.js` small (~37 KB per port per year).
 
 ## `tides-data.js` format
 
 ```js
 window.LINZ_TIDES = { "port": "Onehunga", "from": "2026-01-01", "to": "2027-12-31",
   "events": [["2026-01-01T03:00", 1.0, 0], ["2026-01-01T09:24", 3.8, 1], ...] };
+window.LINZ_TIDES.others = { "Auckland": { ...same shape }, "Marsden Point": { ... } };
 ```
 
 Each event is `[local time, height (m), 1 = high / 0 = low]`. LINZ CSV times are already local (NZST or NZDT).

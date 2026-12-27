@@ -40,12 +40,13 @@ Two things keep the gate deterministic:
 - Wording: no "Beach day"; no swim-safety notice; no calendar card
 
 **LINZ** (`tests/linz.spec.js`)
-- Without offsets: coast beaches use the model; picker grouped Manukau Harbour / West Coast
-- Configured offsets for every beach = Onehunga + its LINZ difference (`linz: 'real'`)
+- Without offsets: coast beaches use the model; picker grouped Manukau Harbour / West Coast / East Coast
+- Configured offsets for every beach = its standard port + its LINZ difference (`linz: 'real'`); a tide file without the
+  east coast ports falls back to the model
 - Harbour beaches without offsets: no marine request, tides "not set up yet", weather and sunny days still work
 - With injected offsets: times = Onehunga + offset, full 16-day coverage, Huia appears, no model tide request
 - LINZ beach still works when the swell feed is down
-- **Two-year back-test:** every LINZ high tide in `data/*.csv` reproduced to the minute at offsets −100, −40 and +30,
+- **Two-year back-test:** every LINZ high tide for each port in `data/` reproduced to the minute at offsets −100, −40 and +30,
   including daylight-saving changeover days
 
 **Home Screen app** (`tests/pwa.spec.js`)
