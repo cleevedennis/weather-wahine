@@ -30,14 +30,24 @@ test('a saved "All beaches" choice from the old version falls back to Piha', asy
 
 test('opens on the best day, says how today compares, and links between them', async ({ page }) => {
   await openPage(page, { weather: weatherDaily(16, (i) => (i === 4 ? { tmax: 27 } : { tmax: 19, code: 3 })) });
-  await expect(page.locator('#heroKick')).toHaveText('Best day coming up');
-  await expect(page.locator('#dayLabel')).toHaveText(/Friday,? 27 November/);
+  await expect(page.locator('#heroKick')).toHaveText('Best day');
+  await expect(page.locator('#dayLabel')).toHaveText(/^Fri,? 27 Nov$/);
   await expect(page.locator('#heroTemp')).toHaveText('27°');
   await page.click('#jumps >> text=Today: 19°, cloudy');
   await expect(page.locator('#dayLabel')).toHaveText('Today');
   await expect(page.locator('#heroKick')).toHaveText('');
   await page.click('#jumps >> text=Best day');
   await expect(page.locator('#heroTemp')).toHaveText('27°');
+});
+
+test('the heading is a short summary; routine updates are shown only in Settings', async ({ page }) => {
+  await openPage(page);
+  await expect(page.locator('#heroCond')).toHaveText(/^Sunny · ★ Platinum$/);
+  await expect(page.locator('#heroTide')).toHaveText(/^High tide \d+:\d\dpm · 5% rain$/);
+  await expect(page.locator('#heroSwell')).toHaveText('Swell 1.1 m');
+  await expect(page.locator('#status')).toHaveClass(/sr-only/);
+  await page.click('#settings summary');
+  await expect(page.locator('#updated')).toContainText('Updated');
 });
 
 test('with no medal days it opens on today and says so', async ({ page }) => {
@@ -54,10 +64,9 @@ test('the 16-day forecast is a dropdown; picking a day shows it everywhere', asy
   await expect(pick.locator('option').nth(0)).toHaveText(/^Today: 19° /);
   await expect(pick.locator('option').nth(4)).toHaveText(/^Fri,? 27 Nov: 27° Sunny · Platinum$/);
   await pick.selectOption('15');
-  await expect(page.locator('#dayLabel')).toHaveText(/Tuesday,? 8 December/);
+  await expect(page.locator('#dayLabel')).toHaveText(/^Tue,? 8 Dec$/);
   await expect(page.locator('#tideDay')).toHaveText(/Tue,? 8 Dec/);
-  await expect(page.locator('#list .day-row')).toHaveCount(1);
-  await expect(page.locator('#list .day-row')).toHaveAttribute('data-i', '15');
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);         // back up to the day's summary
   await page.click('#jumps >> text=Best day');
   await expect(pick).toHaveValue('4');                                 // stays in step with the rest of the page
 });
@@ -71,7 +80,7 @@ test('share sends the day and a link that opens on that beach and day', async ({
   expect(shared.text).toMatch(/^Piha, Wednesday,? 25 Nov: 22°, sunny, high tide \d+:\d\dpm$/);
   await page.goto(shared.url.replace('Piha', 'Muriwai').replace('/?', '/index.html?'));
   await page.waitForFunction(() => state.key === 'Muriwai');
-  await expect(page.locator('#dayLabel')).toHaveText(/Wednesday,? 25 November/);
+  await expect(page.locator('#dayLabel')).toHaveText(/^Wed,? 25 Nov$/);
   expect(page.url()).not.toContain('beach=');
 });
 
@@ -81,7 +90,7 @@ test('picking from the dropdown or tapping a best day selects it', async ({ page
   await expect(page.locator('#dayLabel')).not.toHaveText('Today');
   await page.click('#best .day-row >> nth=0');
   const i = await page.locator('#best .day-row').first().getAttribute('data-i');
-  await expect(page.locator('#list .day-row.sel')).toHaveAttribute('data-i', i);
+  await expect(page.locator('#dayPick')).toHaveValue(i);
 });
 
 test('resumed page refetches when data is over an hour old', async ({ page }) => {
@@ -96,6 +105,7 @@ for (const [name, status] of [['tide', 'marine'], ['weather', 'weather']]) {
     const opts = status === 'marine' ? { marineStatus: 500 } : { weatherStatus: 502 };
     await openPage(page, opts);
     await expect(page.locator('#status')).toContainText("Couldn't load the forecast");
+    await expect(page.locator('#status')).not.toHaveClass(/sr-only/);
   });
 }
 
@@ -106,7 +116,6 @@ test('missing forecast days and tide gaps render without errors', async ({ page 
   await page.selectOption('#dayPick', '1');
   await page.selectOption('#dayPick', '12');
   await expect(page.locator('#heroCond')).toHaveText('No forecast yet');
-  await expect(page.locator('#list .day-row.skeleton')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 

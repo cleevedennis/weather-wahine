@@ -19,12 +19,12 @@ shorten names this long on the Home Screen (e.g. "Weather Wa…"); a shorter `sh
 | Token | Value | Use |
 |---|---|---|
 | `--sky-a` / `--sky-b` | `#0d3b2e` / `#2e7d5b` | Background gradient (overridden per weather, below) |
-| `--glass` | `rgba(4, 24, 18, .32)` | Card and badge background (with backdrop blur) |
+| `--glass` | `rgba(4, 24, 18, .32)` | Card and share button background (cards add backdrop blur) |
 | `--bone` | `#f3ead8` | Selected day, wordmark, links, motif highlights |
 | `--kokowai` | `#d9734a` | Red ochre: motifs, tide-window shading, primary button |
 | `--tide` | `#6fd6cf` | Tide dots, chips and curve |
 | `--sun` | `#f2c94c` | Kōwhai yellow: sunny dots and chips |
-| `--both` | `#ef8d5f` | Medal badge in the top section |
+| `--both` | `#ef8d5f` | Accent (not currently used in the top section) |
 | `--rain` / `--swell` | `#9cc8f0` / `#c3b6f2` | Rain and Swell column labels |
 | `--platinum` `--gold` `--silver` `--bronze` | `#e4ebee` `#e8bd4f` `#aeb8bf` `#d9925e` | Medal tags |
 | `--muted` | `rgba(255,255,255,.82)` | Secondary text (meets contrast) |
@@ -39,7 +39,7 @@ Sky gradients by the selected day's window weather (`body[data-sky]`):
 | rain | `#0e1d1b` → `#324540` |
 | storm | `#091210` → `#26332e` |
 
-Warnings use a deep red badge (`rgba(160,30,20,.65)`) and `#ffb8a3` text.
+Warnings use `#ffb8a3` text.
 
 ## Day rows (the standard list item)
 
@@ -110,5 +110,5 @@ sample data and markup are never copied into the app.
 Play). The canvas uses the same icons and wording as the app. Its scores and stats are sample data.
 
 Known differences (the app is right; don't flag these in a diff): the canvas predates the December 2026 refresh (opens on
-the best day, temperature-first rows, Share, 16-day dropdown, scoring out of 10); the canvas still shows the All beaches view
+the best day, temperature-first rows, one-line summary heading, Share icon, 16-day dropdown, scoring out of 10); the canvas still shows the All beaches view
 (champion day, Tournament grid, Medal days), which the app removed on 2026-11-28. Don't ship it back.

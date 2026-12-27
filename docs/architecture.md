@@ -97,9 +97,9 @@ The picker shows every beach in `ALL_LOCATIONS`, grouped by `group`. Harbour bea
 ## Rendering & behaviour
 
 - Sky colours follow the selected day's window weather via `body[data-sky]` (clear / partly / overcast / rain / storm).
-- Tapping any `[data-i]` element (best-day row, the picked day's row, hero links) calls `select(i)`; they are keyboard-focusable
+- Tapping any `[data-i]` element (best-day row, hero links) calls `select(i)`; they are keyboard-focusable
   (`tabindex=0`, `role=button`, Enter/Space). The 16-day forecast is a native `<select id="dayPick">`; picking a day
-  updates the page without scrolling.
+  also calls `select(i)`.
 - On `visibilitychange`, if data is over an hour old or from a previous day, the page re-fetches (home-screen apps
   resume old pages).
 

@@ -36,7 +36,7 @@ Two things keep the gate deterministic:
 - Today leaves the ranking an hour after its high tide
 - Hourly window: early drizzle with a clear window → sunny; drizzle at 1pm → not; warm only at 5pm → not
 - Settings: re-filtering, reversed window swapped, empty values fall back, no "NaN"
-- Swell ≥ 2.5 m flagged in the hero and the picked day's row; 1.1 m not
+- Swell ≥ 2.5 m flagged in the hero; 1.1 m not
 - Wording: no "Beach day"; no swim-safety notice; no calendar card
 
 **LINZ** (`tests/linz.spec.js`)
@@ -59,6 +59,7 @@ Two things keep the gate deterministic:
 - Opens on Piha with one request for that beach; no All beaches option, Tournament or Medal days card; the picked
   beach is remembered across a reload; an old saved "All beaches" choice falls back to Piha
 - Opens on the best day, with links between it and today; opens on today when no day has a medal
+- Heading shows sky and medal, tide and rain, then swell; "Updated" shows only in Settings, errors stay visible
 - 16-day forecast dropdown has every day, starts on the best day, and picking one updates the whole page
 - Share sends the day's text and a link that opens on that beach and day
 - Tapping a Best day or picking from the dropdown selects it
