@@ -97,7 +97,10 @@
   .day-row .top b { font-size: .95rem; font-weight: 600; line-height: 1.25; }
   .day-row .why { font-size: .8rem; color: var(--muted); margin-top: 3px; }
   .day-row .why .i { width: 16px; height: 16px; margin-right: 4px; }
-  .more { width: 100%; margin-top: 8px; }
+  .day-pick { width: 100%; min-height: 48px; margin: 4px 0 8px; padding: 10px 40px 10px 14px; border: 0.5px solid var(--line); border-radius: 12px;
+    appearance: none; -webkit-appearance: none; color: var(--text); font: inherit; font-weight: 600; text-overflow: ellipsis; cursor: pointer;
+    background: rgba(255,255,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center; }
+  .day-pick option { color: #000; }
   .i { flex: none; vertical-align: -4px; } .i .s { stroke: var(--sun); } .i .c { stroke: #fff; } .i .t { stroke: var(--tide); } .i .r { stroke: var(--rain); }
   .badge .i { width: 15px; height: 15px; vertical-align: -3px; margin-right: 2px; }
   .day-row.sel .top b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 2px; }
@@ -183,8 +186,8 @@
 
   <section class="card" id="listCard">
     <div class="card-h">Matapae huarere <span class="en">· 16-day forecast</span></div>
+    <select class="day-pick" id="dayPick" aria-label="Pick a day" disabled><option>Loading…</option></select>
     <div id="list"></div>
-    <button class="btn more" id="more" hidden></button>
   </section>
 
   <details class="card" id="settings">
@@ -244,7 +247,6 @@ const MEDALS = ["platinum", "gold", "silver", "bronze"];   // best first
 const MIN_SCORE = 3;       // a day needs at least this many points (of 10) to be ranked
 const TIDE_SHOULDER = 90;  // minutes: a high tide this close to the window still counts, for fewer points
 const TIDE_HOURS = 120;    // weather is judged this many minutes either side of the day's high tide
-const LIST_SHORT = 7;      // days in the forecast list before "Show all"
 const MEDAL_SCHEME = "temp10";   // recorded by tools/capture_forecasts.mjs; change it whenever the scoring changes
 // Medals are score bands, the same on every screen: platinum 9–10, gold 7–8, silver 5–6, bronze 3–4.
 const medalFor = (score) => (score == null || score < MIN_SCORE ? null : score >= 9 ? "platinum" : score >= 7 ? "gold" : score >= 5 ? "silver" : "bronze");
@@ -280,7 +282,7 @@ const ICON = {
 const icon = (key, label) => `<svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${ICON[key]}</svg>`;
 
 const $ = (id) => document.getElementById(id);
-const state = { data: null, key: null, days: [], ranked: [], sel: 0, pick: null, showAll: false, cache: {} };
+const state = { data: null, key: null, days: [], ranked: [], sel: 0, pick: null, cache: {} };
 const FRESH_MS = 3600e3;   // reuse a fetched forecast for up to an hour
 
 /* ---------- prefs ---------- */
@@ -568,11 +570,16 @@ function renderTide() {
     : "Open-Meteo tide model (estimate; can be about an hour out)";
 }
 
+// The 16-day forecast is a dropdown of days, with the picked day's row underneath.
+function dayOption(d, i) {
+  const bits = [`${i === 0 ? "Today" : shortDate(d)}: ${d.hasWeather ? `${Math.round(d.winTemp)}° ${skyWord(d.winCode)}` : "no forecast yet"}`];
+  if (d.medal) bits.push(cap(d.medal));
+  return new Option(bits.join(" · "), i, false, i === state.sel);
+}
 function renderList() {
-  const all = state.showAll || state.days.length <= LIST_SHORT;
-  $("list").innerHTML = (all ? state.days : state.days.slice(0, LIST_SHORT)).map((d, i) => dayRow(d, i)).join("");
-  $("more").hidden = state.days.length <= LIST_SHORT;
-  $("more").textContent = state.showAll ? "Show less" : `Show all ${state.days.length} days`;
+  $("dayPick").replaceChildren(...state.days.map(dayOption));
+  $("dayPick").disabled = false;
+  $("list").innerHTML = dayRow(state.days[state.sel], state.sel);
 }
 
 function renderAll() { renderHero(); renderBest(); renderTide(); renderList(); }
@@ -676,9 +683,10 @@ const link = new URLSearchParams(location.search);
 let linkDay = link.get("day");
 if (LOCATIONS.some((l) => l.name === link.get("beach"))) $("loc").value = link.get("beach");
 if (link.has("beach") || link.has("day")) history.replaceState(null, "", location.pathname);
+// Stay put when picking from the dropdown: the day's row is right underneath it.
+$("dayPick").addEventListener("change", (e) => { state.sel = state.pick = Number(e.target.value); renderAll(); });
 $("loc").addEventListener("change", () => { state.pick = null; update(false); });
 for (const id of ["from", "to", "minTemp"]) $(id).addEventListener("change", () => update(false));
-$("more").addEventListener("click", () => { state.showAll = !state.showAll; renderList(); });
 $("share").addEventListener("click", async () => {
   const d = state.days[state.sel], loc = currentLoc();
   const parts = [`${Math.round(d.winTemp)}°`, skyWord(d.winCode).toLowerCase()];

@@ -46,18 +46,26 @@ test('with no medal days it opens on today and says so', async ({ page }) => {
   await expect(page.locator('#heroKick')).toHaveText('No medal days yet');
 });
 
-test('the forecast shows 7 days until "Show all"', async ({ page }) => {
-  await openPage(page);
-  await expect(page.locator('#list .day-row')).toHaveCount(7);
-  await page.click('#more');
-  await expect(page.locator('#list .day-row')).toHaveCount(16);
-  await expect(page.locator('#more')).toHaveText('Show less');
+test('the 16-day forecast is a dropdown; picking a day shows it everywhere', async ({ page }) => {
+  await openPage(page, { weather: weatherDaily(16, (i) => (i === 4 ? { tmax: 27 } : { tmax: 19, code: 3 })) });
+  const pick = page.locator('#dayPick');
+  await expect(pick.locator('option')).toHaveCount(16);
+  await expect(pick).toHaveValue('4');                                 // starts on the best day
+  await expect(pick.locator('option').nth(0)).toHaveText(/^Today: 19° /);
+  await expect(pick.locator('option').nth(4)).toHaveText(/^Fri,? 27 Nov: 27° Sunny · Platinum$/);
+  await pick.selectOption('15');
+  await expect(page.locator('#dayLabel')).toHaveText(/Tuesday,? 8 December/);
+  await expect(page.locator('#tideDay')).toHaveText(/Tue,? 8 Dec/);
+  await expect(page.locator('#list .day-row')).toHaveCount(1);
+  await expect(page.locator('#list .day-row')).toHaveAttribute('data-i', '15');
+  await page.click('#jumps >> text=Best day');
+  await expect(pick).toHaveValue('4');                                 // stays in step with the rest of the page
 });
 
 test('share sends the day and a link that opens on that beach and day', async ({ page }) => {
   await page.addInitScript(() => { navigator.share = async (d) => { window.shared = d; }; });
   await openPage(page);
-  await page.click('#list .day-row[data-i="2"]');
+  await page.selectOption('#dayPick', '2');
   await page.click('#share');
   const shared = await page.evaluate(() => window.shared);
   expect(shared.text).toMatch(/^Piha, Wednesday,? 25 Nov: 22°, sunny, high tide \d+:\d\dpm$/);
@@ -67,10 +75,9 @@ test('share sends the day and a link that opens on that beach and day', async ({
   expect(page.url()).not.toContain('beach=');
 });
 
-test('tapping a best day or list row selects it', async ({ page }) => {
+test('picking from the dropdown or tapping a best day selects it', async ({ page }) => {
   await openPage(page);
-  await page.click('#more');
-  await page.click('#list .day-row[data-i="5"]');
+  await page.selectOption('#dayPick', '5');
   await expect(page.locator('#dayLabel')).not.toHaveText('Today');
   await page.click('#best .day-row >> nth=0');
   const i = await page.locator('#best .day-row').first().getAttribute('data-i');
@@ -95,11 +102,11 @@ for (const [name, status] of [['tide', 'marine'], ['weather', 'weather']]) {
 test('missing forecast days and tide gaps render without errors', async ({ page }) => {
   const m = marineSine(); for (let h = 30; h < 60; h++) m.hourly.sea_level_height_msl[h] = null;
   const { errors } = await openPage(page, { marine: m, weather: weatherDaily(16, (i) => (i > 9 ? { code: null, tmax: null, tmin: null, rain: null } : {})) });
-  await page.click('#more');
-  await expect(page.locator('#list .day-row.skeleton')).toHaveCount(6);
-  await page.click('#list .day-row[data-i="1"]');
-  await page.click('#list .day-row[data-i="12"]');
+  await expect(page.locator('#dayPick option', { hasText: 'no forecast yet' })).toHaveCount(6);
+  await page.selectOption('#dayPick', '1');
+  await page.selectOption('#dayPick', '12');
   await expect(page.locator('#heroCond')).toHaveText('No forecast yet');
+  await expect(page.locator('#list .day-row.skeleton')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
