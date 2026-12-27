@@ -8,7 +8,7 @@ test('opens on Piha, one beach per request; remembers the picked beach; no All b
   await expect(page.locator('#loc')).toHaveValue('Piha');
   const names = await page.locator('#loc option').allTextContents();
   expect(names).not.toContain('All beaches');
-  expect(names).toHaveLength(8);
+  expect(names).toHaveLength(14);
   for (const id of ['#tourCard', '#medalCard', '#allIco', '#bestCard', '#listCard']) await expect(page.locator(id)).toHaveCount(0);
   await expect(page.locator('#locLabel')).toHaveText('Piha');
   for (const id of ['#dayPick', '#openTide', '#openSettings']) await expect(page.locator(id)).toBeVisible();

@@ -20,9 +20,10 @@ function csvHighs(file) {
 
 test('coast beaches without LINZ offsets use the model; picker is grouped', async ({ page }) => {
   await openPage(page);
-  await expect(page.locator('#loc optgroup')).toHaveCount(2);
+  await expect(page.locator('#loc optgroup')).toHaveCount(3);
   await expect(page.locator('#loc optgroup[label="Manukau Harbour"] option')).toHaveText(['Huia Domain', 'Kaitarakihi', 'Cornwallis']);
   await expect(page.locator('#loc optgroup[label="West Coast"] option')).toHaveText(['Whatipu', 'Karekare', 'Piha', 'Te Henga', 'Muriwai']);
+  await expect(page.locator('#loc optgroup[label="East Coast"] option')).toHaveText(['Tāwharanui', 'Langs Beach', 'Matapōuri', 'Whale Bay', 'Woolleys Bay', 'Sandy Bay']);
   expect(await page.evaluate(() => state.tideSource)).toBe('model');
 });
 
@@ -73,26 +74,58 @@ test('configured offsets match the LINZ secondary-ports table (Onehunga + differ
   await expect(page.locator('#tideSrc')).toContainText('Official LINZ prediction');
 });
 
+test('east coast beaches use their own standard port (LINZ table + difference)', async ({ page }) => {
+  const { errors } = await openPage(page, { linz: 'real', weather: weatherDaily(16) });
+  const day = Date.UTC(2026, 10, 23) / 60000;
+  const highs = (port) => csvHighs(`data/${port}_2026.csv`).filter((m) => m >= day && m < day + 1440).map((m) => m - day);
+  const tutukaka = ['Marsden-Point', -15, 'Marsden Point −0h 15m'];
+  const expected = { 'Tāwharanui': ['Auckland', -12, 'Auckland −0h 12m'], 'Langs Beach': ['Marsden-Point', 4, 'Marsden Point +0h 04m'],
+    'Matapōuri': tutukaka, 'Whale Bay': tutukaka, 'Woolleys Bay': tutukaka, 'Sandy Bay': tutukaka };
+  for (const [beach, [port, hw, label]] of Object.entries(expected)) {
+    await page.selectOption('#loc', beach);
+    await page.waitForFunction((b) => state.key === b, beach);
+    const d = await days(page);
+    expect(highs(port).length).toBeGreaterThan(0);
+    expect(d[0].highs, beach).toEqual(highs(port).map((m) => m + hw));
+    expect(d.every((x) => x.hasTide), beach).toBe(true);
+    await expect(page.locator('#tideSrc')).toHaveText(`Official LINZ prediction (${label})`);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('an old saved tide file without the east coast ports falls back to the model', async ({ page }) => {
+  await page.route('**/tides-data.js', async (r) => r.fulfill({ contentType: 'text/javascript',
+    body: (await (await r.fetch()).text()).replace(/window\.LINZ_TIDES\.others = .*/, '') }));
+  const { errors } = await openPage(page, { linz: 'real', beach: 'Whale Bay' });
+  expect(await page.evaluate(() => state.tideSource)).toBe('model');
+  expect(errors).toEqual([]);
+});
+
 test('LINZ beach still works when the swell feed is down', async ({ page }) => {
   await openPage(page, { linz: { Piha: { hw: -100 } }, marineStatus: 'abort' });
   await expect(page.locator('#status')).toContainText('Updated');
 });
 
 test('two-year back-test: every LINZ high tide reproduced to the minute, incl. DST days', async ({ page }) => {
+  test.setTimeout(60_000);
   await openPage(page);
-  const files = fs.readdirSync('data').filter((f) => /^Onehunga_\d{4}\.csv$/.test(f)).map((f) => path.join('data', f));
+  for (const port of ['Onehunga', 'Marsden Point', 'Auckland']) await backTest(page, port);
+});
+async function backTest(page, port) {
+  const files = fs.readdirSync('data').filter((f) => new RegExp(`^${port.replace(' ', '-')}_\\d{4}\\.csv$`).test(f)).map((f) => path.join('data', f));
+  expect(files.length, port).toBeGreaterThan(0);
   const expected = files.flatMap(csvHighs);
   const first = new Date(expected[0] * 60000).toISOString().slice(0, 10);
   const last = new Date(expected.at(-1) * 60000).toISOString().slice(0, 10);
   for (const off of [-100, -40, 30]) {
-    const got = await page.evaluate(([off, first, last]) => {
+    const got = await page.evaluate(([off, first, last, port]) => {
       const dates = []; for (let d = Date.parse(first + 'T00:00Z') + 864e5; d < Date.parse(last + 'T00:00Z'); d += 864e5) dates.push(new Date(d).toISOString().slice(0, 10));
-      const t = linzTides({ linz: { hw: off, lw: off } }, dates);
+      const t = linzTides({ linz: { hw: off, lw: off, port } }, dates);
       return { highs: t.highs.filter((h) => dates.includes(h.date)).map((h) => Date.parse(h.date + 'T00:00Z') / 60000 + h.mins), from: dates[0], to: dates.at(-1), nulls: t.level.filter((v) => v == null).length };
-    }, [off, first, last]);
+    }, [off, first, last, port]);
     const lo = Date.parse(got.from + 'T00:00Z') / 60000, hi = Date.parse(got.to + 'T23:59Z') / 60000;
     const exp = expected.map((m) => m + off).filter((m) => m >= lo && m <= hi);
     expect(got.highs).toEqual(exp);
     expect(got.nulls).toBe(0);
   }
-});
+}

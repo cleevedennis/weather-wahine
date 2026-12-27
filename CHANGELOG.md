@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### East coast beaches (December 2026)
+- **Six new beaches** in an East Coast group: Tāwharanui, Langs Beach, Matapōuri, Whale Bay, Woolleys Bay and Sandy Bay.
+- Their tides are official LINZ predictions timed from **Auckland** or **Marsden Point** instead of Onehunga; the tide
+  chart names the port. Scoring and the existing beaches are unchanged.
+
 ### Two-dropdown layout (December 2026)
 - **One screen, two dropdowns:** pick a beach and a day. The day list starts with the 4 best days, then the other days.
 - **Tide chart and Settings are pop-up panels** opened by buttons. The scoring notes fold away at the bottom.

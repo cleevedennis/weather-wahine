@@ -9,8 +9,9 @@ upgrade. Trade-off: all code is in one file.
 ### 2. Open-Meteo for weather, swell and model tides
 Free, no API key, sends CORS headers so the browser can call it directly, and has hourly forecasts plus a marine API.
 
-### 3. Scope to West Coast beaches, listed south to north
-The app is for West Coast beach trips. Te Atatū (Waitematā) was removed. Beaches are saved by name so
+### 3. Beaches listed south to north within each coast
+The app began as West Coast only, and Te Atatū (Waitematā) was removed. In December 2026 the owner added an East Coast
+group (Tāwharanui, Langs Beach, Tutukaka Coast), timed from Auckland and Marsden Point. Beaches are saved by name so
 reordering doesn't change someone's saved choice.
 
 ### 4. Bundle LINZ tables instead of fetching them

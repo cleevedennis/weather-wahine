@@ -2,12 +2,13 @@
 
 ## Choosing a beach
 
-Tap the beach name at the top to switch. Beaches are grouped **Manukau Harbour** and **West Coast**:
+Tap the beach name at the top to switch. Beaches are grouped **Manukau Harbour**, **West Coast** and **East Coast**:
 
 | Beach | Tide source today |
 |---|---|
 | **West Coast:** Whatipu, Karekare, Piha, Te Henga, Muriwai | Official LINZ (Karekare uses Piha's offset) |
 | **Manukau Harbour:** Huia Domain, Kaitarakihi, Cornwallis | Official LINZ (Cornwallis offset; Huia and Kaitarakihi have no LINZ row of their own). No swell shown inside the harbour |
+| **East Coast:** Tāwharanui, Langs Beach, and Matapōuri, Whale Bay, Woolleys Bay, Sandy Bay on the Tutukaka Coast | Official LINZ, using the nearest listed port: Leigh, Mangawhai Heads and Tutukaka Harbour. Timed from Auckland or Marsden Point, not Onehunga |
 
 The tide chart panel says which source is in use, e.g. *"Official LINZ prediction (Onehunga −1h 40m)"* or
 *"Open-Meteo tide model (estimate; can be about an hour out)"* (only for a beach without a LINZ offset). The app opens on the last beach you picked.
