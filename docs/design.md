@@ -47,18 +47,18 @@ Every list of days uses one row layout (`dayRow()` in `index.html`), so the page
 
 | Part | Detail |
 |---|---|
-| Day | "Thursday, 10 Dec" ("Today, 28 Nov"); below 380px wide, "Thu, 10 Dec" |
-| Medal tag | Its own line under the day: a thin outlined pill in the medal colour, upper-case (PLATINUM, GOLD, SILVER, BRONZE). Only ranked days have one |
-| Columns | Weather icon (line icon: sun, partly, cloud, fog, rain, snow, storm) · Tide (first high in window, "—" if none) · Temp (window) · Rain (window) · Swell |
-| Column labels | Once per card, above the rows, coloured `--tide` / `--sun` / `--rain` / `--swell` |
-| Warnings | Swell 2.5 m+ turns the value coral (`#ffb8a3`); no extra warning lines |
+| Temperature | First and largest, coloured by warmth against the minimum temp: 3°+ above `#ffab73`, at or above `--sun`, up to 3° below `#d5e6c3`, colder `--rain` |
+| Day | "Thu, 10 Dec" ("Today, 28 Nov") |
+| Medal tag | Right of the day: a thin outlined pill in the medal colour, upper-case (PLATINUM, GOLD, SILVER, BRONZE). Only ranked days have one |
+| Why line | Weather icon, then "Sunny · high 12:22pm · 20% rain" |
+| Warnings | Swell of 2.5 m+ is added to the why line in coral (`#ffb8a3`); smaller swell shows only in the top section |
 | Selected day | Day text underlined |
 
 New lists of days should reuse this row rather than adding a new layout.
 
 ## Medals
 
-Medals are score bands (out of 9), the same on every screen: **platinum 8–9, gold 6–7, silver 4–5, bronze 2–3**.
+Medals are score bands (out of 10), the same on every screen: **platinum 9–10, gold 7–8, silver 5–6, bronze 3–4**.
 A day can share a medal with other days (two golds, no platinum).
 
 ## Māori motifs
@@ -109,5 +109,6 @@ sample data and markup are never copied into the app.
 **Canvas baseline:** version `1795864245-6a8c` (synced to the live app 2026-11-28; the Medal days switch works in
 Play). The canvas uses the same icons and wording as the app. Its scores and stats are sample data.
 
-Known differences (the app is right; don't flag these in a diff): the canvas still shows the All beaches view
+Known differences (the app is right; don't flag these in a diff): the canvas predates the December 2026 refresh (opens on
+the best day, temperature-first rows, Share, 7-day list, scoring out of 10); the canvas still shows the All beaches view
 (champion day, Tournament grid, Medal days), which the app removed on 2026-11-28. Don't ship it back.

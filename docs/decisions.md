@@ -29,6 +29,10 @@ Open-Meteo's daily weather code is the worst weather of the whole day, so early 
 (e.g. 8 Dec 2026 forecast). The rule now uses hourly code, temperature and rain chance within the window, with the
 daily summary only as a fallback.
 
+**December 2026:** medals now read the weather in the 2 hours either side of high tide, count temperature for half the
+points, and penalise cloud. A replay of 26 days of captured forecasts showed 61% of medal days were cloudy, and one
+drizzly hour ruled out 538 beach-days with a good tide and under 40% rain chance.
+
 ### 7. Swell warning at 2.5 m, without changing the ★ criteria
 The user asked for tide + sun. Swell is shown and flagged rather than silently excluding days. "Beach day" was renamed
 "Tide & sun" and a Safeswim note added so ★ isn't read as "safe to swim". The threshold is one constant (`BIG_SWELL_M`).

@@ -28,8 +28,48 @@ test('a saved "All beaches" choice from the old version falls back to Piha', asy
   await page.waitForFunction(() => state.key === 'Piha');
 });
 
+test('opens on the best day, says how today compares, and links between them', async ({ page }) => {
+  await openPage(page, { weather: weatherDaily(16, (i) => (i === 4 ? { tmax: 27 } : { tmax: 19, code: 3 })) });
+  await expect(page.locator('#heroKick')).toHaveText('Best day coming up');
+  await expect(page.locator('#dayLabel')).toHaveText(/Friday,? 27 November/);
+  await expect(page.locator('#heroTemp')).toHaveText('27°');
+  await page.click('#jumps >> text=Today: 19°, cloudy');
+  await expect(page.locator('#dayLabel')).toHaveText('Today');
+  await expect(page.locator('#heroKick')).toHaveText('');
+  await page.click('#jumps >> text=Best day');
+  await expect(page.locator('#heroTemp')).toHaveText('27°');
+});
+
+test('with no medal days it opens on today and says so', async ({ page }) => {
+  await openPage(page, { weather: weatherDaily(16, () => ({ rain: 90 })) });
+  await expect(page.locator('#dayLabel')).toHaveText('Today');
+  await expect(page.locator('#heroKick')).toHaveText('No medal days yet');
+});
+
+test('the forecast shows 7 days until "Show all"', async ({ page }) => {
+  await openPage(page);
+  await expect(page.locator('#list .day-row')).toHaveCount(7);
+  await page.click('#more');
+  await expect(page.locator('#list .day-row')).toHaveCount(16);
+  await expect(page.locator('#more')).toHaveText('Show less');
+});
+
+test('share sends the day and a link that opens on that beach and day', async ({ page }) => {
+  await page.addInitScript(() => { navigator.share = async (d) => { window.shared = d; }; });
+  await openPage(page);
+  await page.click('#list .day-row[data-i="2"]');
+  await page.click('#share');
+  const shared = await page.evaluate(() => window.shared);
+  expect(shared.text).toMatch(/^Piha, Wednesday,? 25 Nov: 22°, sunny, high tide \d+:\d\dpm$/);
+  await page.goto(shared.url.replace('Piha', 'Muriwai').replace('/?', '/index.html?'));
+  await page.waitForFunction(() => state.key === 'Muriwai');
+  await expect(page.locator('#dayLabel')).toHaveText(/Wednesday,? 25 November/);
+  expect(page.url()).not.toContain('beach=');
+});
+
 test('tapping a best day or list row selects it', async ({ page }) => {
   await openPage(page);
+  await page.click('#more');
   await page.click('#list .day-row[data-i="5"]');
   await expect(page.locator('#dayLabel')).not.toHaveText('Today');
   await page.click('#best .day-row >> nth=0');
@@ -55,6 +95,7 @@ for (const [name, status] of [['tide', 'marine'], ['weather', 'weather']]) {
 test('missing forecast days and tide gaps render without errors', async ({ page }) => {
   const m = marineSine(); for (let h = 30; h < 60; h++) m.hourly.sea_level_height_msl[h] = null;
   const { errors } = await openPage(page, { marine: m, weather: weatherDaily(16, (i) => (i > 9 ? { code: null, tmax: null, tmin: null, rain: null } : {})) });
+  await page.click('#more');
   await expect(page.locator('#list .day-row.skeleton')).toHaveCount(6);
   await page.click('#list .day-row[data-i="1"]');
   await page.click('#list .day-row[data-i="12"]');

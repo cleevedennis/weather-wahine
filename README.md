@@ -4,6 +4,7 @@ A single-page calendar for West Auckland's West Coast beaches that shows, for th
 
 - 🌊 **High tides inside your window** (default 11am–4pm)
 - ☀️ **Sunny, warm weather during that window** (default 22°C+, sunny or partly cloudy, rain chance under 40%)
+- 🌡️ **The best day coming up**, scored mostly on temperature, with a Share button
 - ★ **Medals** platinum, gold, silver and bronze by score
 - ⚠️ **Big swell warnings** (2.5 m+ waves)
 

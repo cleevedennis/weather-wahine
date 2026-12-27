@@ -67,19 +67,54 @@ test('best days lists the top 4 by score, best first, each tagged with its score
   const bands = await page.evaluate((ix) => ix.map((i) => medalFor(state.days[i].score)), ranked.slice(0, 4));
   await expect(page.locator('#best .medal')).toHaveText(bands.map((m) => m[0].toUpperCase() + m.slice(1)));
   await expect(page.locator('#bestCount')).toHaveText(`Top 4 of ${ranked.length}`);
+  await page.click('#more');
   await expect(page.locator('#list .medal')).toHaveCount(ranked.length);   // every ranked day carries its medal
 });
 
-test('medal scoring: sky, warmth, rain, tide timing; rain or cold days are out', async ({ page }) => {
-  const w = weatherDaily(7, (i) => [{}, { code: 2 }, { code: 3 }, { tmax: 19 }, { rain: 30 }, { code: 61 }, { tmax: 15 }][i]);
-  await openPage(page, { weather: w, marine: marinePeaks(7, [0, 1, 2, 3, 4, 5, 6].map((d) => d * 24 + 13.5)) });
-  expect(await page.evaluate(() => state.days.map((d) => d.score))).toEqual([8, 7, 6, 7, 7, null, null]);
+test('medal scoring: temperature counts most, cloud loses points, rain or cold days are out', async ({ page }) => {
+  const cases = [{}, { code: 2 }, { code: 3 }, { tmax: 19 }, { rain: 30 }, { code: 61 }, { tmax: 17 }, { tmax: 16 }, { code: 53 }, { rain: 60 }];
+  await openPage(page, { weather: weatherDaily(10, (i) => cases[i]), marine: marinePeaks(10, cases.map((_, d) => d * 24 + 13.5)) });
+  expect(await page.evaluate(() => state.days.map((d) => d.score))).toEqual([10, 9, 6, 7, 9, null, 5, null, 6, null]);
 });
 
-test('medal bands: platinum 8–9, gold 6–7, silver 4–5, bronze 2–3, under 2 none', async ({ page }) => {
+test('a cloudy day never beats silver, however warm', async ({ page }) => {
+  await openPage(page, { weather: weatherDaily(3, () => ({ code: 3, tmax: 30, rain: 0 })), marine: marinePeaks(3, [13.5, 37.5, 61.5]) });
+  expect(await page.evaluate(() => state.days.map((d) => d.medal))).toEqual(['silver', 'silver', 'silver']);
+});
+
+test('a high tide within 90 minutes of the window ranks, for one point less', async ({ page }) => {
+  await openPage(page, { weather: weatherDaily(5), marine: marinePeaks(5, [13, 24 + 10, 48 + 17, 72 + 9, 96 + 18]) });
+  expect(await page.evaluate(() => state.days.map((d) => d.score))).toEqual([10, 9, 9, null, null]);
+  await page.click('#list .day-row[data-i="1"]');
+  await expect(page.locator('#tideWin')).toHaveText('✓ Just outside your window');
+  await expect(page.locator('#list .day-row[data-i="3"]')).toContainText('no high tide in reach');
+});
+
+test('weather is judged around the high tide; one drizzly hour does not rule a day out', async ({ page }) => {
+  const w = weatherHourly(5, () => ({}), (d, h) => {
+    if (d === 0 && h === 13) return { code: 53, rain: 30 };              // one drizzly hour
+    if (d === 1 && h >= 12 && h <= 15) return { code: 53, rain: 30 };    // drizzle throughout: scores like cloud
+    if (d === 2 && (h === 13 || h === 14)) return { code: 61, rain: 50 };  // two hours of rain: out
+    if (d === 3 && h === 13) return { code: 95, rain: 30 };              // any storm: out
+    if (d === 4 && h === 9) return { code: 63, rain: 90, temp: 30 };     // hours away from the tide are ignored
+    return {};
+  });
+  await openPage(page, { weather: w, marine: marinePeaks(5, [0, 1, 2, 3, 4].map((d) => d * 24 + 13.5)) });
+  expect(await page.evaluate(() => state.days.map((d) => d.score))).toEqual([9, 5, null, null, 10]);
+});
+
+test('today leaves the ranking an hour after its high tide but keeps its medal', async ({ page }) => {
+  await openPage(page, { weather: weatherDaily(3), marine: marinePeaks(3, [13, 37, 61]) });
+  expect(await page.evaluate(() => state.ranked.map((r) => r.i))).toEqual([0, 1, 2]);
+  await page.clock.setFixedTime(new Date('2026-11-23T14:30:00+13:00'));
+  await page.evaluate(() => update(false));
+  expect(await page.evaluate(() => [state.ranked.map((r) => r.i), state.sel, state.days[0].medal])).toEqual([[1, 2], 1, 'platinum']);
+});
+
+test('medal bands: platinum 9–10, gold 7–8, silver 5–6, bronze 3–4, under 3 none', async ({ page }) => {
   await openPage(page);
-  expect(await page.evaluate(() => [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(medalFor)))
-    .toEqual([null, null, null, 'bronze', 'bronze', 'silver', 'silver', 'gold', 'gold', 'platinum', 'platinum']);
+  expect(await page.evaluate(() => [null, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(medalFor)))
+    .toEqual([null, null, null, null, 'bronze', 'bronze', 'silver', 'silver', 'gold', 'gold', 'platinum', 'platinum']);
 });
 
 test('best days with fewer than 4 ranked days shows just those', async ({ page }) => {
@@ -94,7 +129,7 @@ test('big swell (≥ 2.5 m) is flagged everywhere; small swell is not', async ({
   const d = await days(page);
   expect(d.map((x) => x.bigSwell)).toEqual([false, false, true]);
   await expect(page.locator('#heroBadges')).toContainText('Swell 1.1 m');
-  await expect(page.locator('#list .v.big')).toHaveText(['3.2m']);
+  await expect(page.locator('#list .warn-text')).toHaveText(['3.2m swell']);
   await page.click('#list .day-row[data-i="2"]');
   await expect(page.locator('#heroBadges')).toContainText('Big swell 3.2 m');
   await expect(page.locator('#heroBadges .badge.warn svg.i')).toHaveCount(1);   // line warning icon, not emoji

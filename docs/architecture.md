@@ -60,12 +60,15 @@ For each forecast date:
 | `highs` | High tides on that date |
 | `inWindow` / `tide` | Highs with `from ≤ time ≤ to` (both ends inclusive) |
 | `hasTide` | At least 80% of the day's tide curve is available |
-| Window hours | Hours that overlap the window: an hour starting at `m` counts if `m + 59 ≥ from` and `m ≤ to` (11:00–16:00 → 11am…4pm hours) |
-| `winCode`, `winTemp`, `winRain` | Worst weather code, warmest temperature and highest rain chance in the window hours |
+| `best` | The high tide the day is judged on: in the window if there is one, else within `TIDE_SHOULDER` (90 min) of it; nearest the middle wins |
+| Weather hours | Hours within `TIDE_HOURS` (120 min) of `best`; with no tide in reach, hours that overlap the window |
+| `winTemp`, `winRain` | Warmest temperature and highest rain chance in the weather hours |
+| `winCode` | `typicalCode()`: the worst code if any storm, 2+ hours of rain, or drizzle in most hours; otherwise from average cloud (under 35% clear, under 75% partly, else cloudy) |
+| `score` | 0–10, mostly temperature; null = can't rank (points in the [user guide](user-guide.md#reading-the-screen)) |
 | `hourly` | Whether hourly data was available; if not, the daily summary is used instead |
 | `sunny` | `winCode ≤ 2` and `winTemp ≥ minTemp` and (`winRain` missing or `< MAX_RAIN` (40)) |
-| `wave` / `bigSwell` | Highest wave height in the window; `bigSwell` when `≥ BIG_SWELL_M` |
-| `both` | `tide && sunny` (shown as ★ Tide & sun) |
+| `wave` / `bigSwell` | Highest wave height in the weather hours; `bigSwell` when `≥ BIG_SWELL_M` |
+| `both` | `tide && sunny` (not shown) |
 
 `settings()` reads the inputs with fallbacks (11:00, 16:00, 22, 30) and swaps a reversed window.
 
@@ -77,6 +80,9 @@ For each forecast date:
 | `DEFAULT_LOC` | `"Piha"` | Beach shown first / fallback for unknown saved values |
 | `DAYS` | `16` | Forecast length requested from Open-Meteo |
 | `BIG_SWELL_M` | `2.5` | Wave height (m) that triggers the swell warning |
+| `TIDE_SHOULDER` / `TIDE_HOURS` | `90` / `120` | Minutes a tide may miss the window; minutes of weather either side of the tide |
+| `LIST_SHORT` | `7` | Days listed before "Show all" |
+| `MEDAL_SCHEME` | `"temp10"` | Scoring version recorded in forecast captures; change it whenever the scoring changes |
 | `TZ` | `Pacific/Auckland` | Time zone for API requests and the calendar export |
 
 The picker shows every beach in `ALL_LOCATIONS`, grouped by `group`. Harbour beaches without a LINZ offset
@@ -84,7 +90,8 @@ The picker shows every beach in `ALL_LOCATIONS`, grouped by `group`. Harbour bea
 
 ## State and storage
 
-- `state` — `{ data, key, days, sel, tideSource, fetchedAt }` in memory.
+- Shared links: `?beach=…&day=YYYY-MM-DD` set the opening beach and day, then are cleared from the address.
+- `state` — `{ data, key, days, ranked, sel, pick (day the user chose, else null = best day), showAll, tideSource, fetchedAt }` in memory.
 - `localStorage["ww-prefs"]` — beach (by name) and settings. All access is wrapped in `try/catch`; the page works
   without it. Older saves that stored a list position fall back to Piha.
 

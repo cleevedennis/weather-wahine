@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### UI refresh and new scoring (December 2026)
+- **Medals score out of 10, mostly on temperature** (up to 5 points). Cloudy days lose 2 points and can't beat silver.
+  Bands: platinum 9–10, gold 7–8, silver 5–6, bronze 3–4.
+- **Wider tides:** a high tide within 90 minutes of your window now ranks, for one point less.
+- **Weather is judged around high tide** (2 hours either side), and one drizzly hour no longer rules out a day.
+- **Opens on the best day coming up**, with a link to compare today. Today drops out an hour after its high tide.
+- **New day rows:** temperature first and coloured by warmth, then the medal and a short reason. Swell shows in the row
+  only at 2.5 m+. The forecast list shows 7 days, with "Show all".
+- **Share this day** sends a day to friends with a link that opens on that beach and day.
+- Forecast captures record the new scheme as `medalScheme: temp10`.
+
 ### Removed
 - **All beaches view removed** after user feedback that its long lists were too much: no Champion day, Tournament
   grid or Medal days card, and no "All beaches" option in the picker. Medal scoring is unchanged (score bands:
