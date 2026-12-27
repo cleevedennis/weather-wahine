@@ -28,7 +28,7 @@ Two things keep the gate deterministic:
 - Window edges: 11:00 and 4:00pm count; 4:06pm and 10:54am don't
 - Daily fallback: exactly 22° and 39% rain count; 21.9°, overcast and 40% rain don't
 - Best days: top 4 by score, best first, each tagged with its score band ("Top 4 of N", rainy day out); every ranked
-  day tagged in the list; fewer than 4 shows just those
+  day tagged in the dropdown; fewer than 4 shows just those
 - Medal bands: platinum 9–10, gold 7–8, silver 5–6, bronze 3–4, under 3 none
 - Medal scoring: known inputs give the expected points; rain or too-cold days are out; cloudy days never beat silver
 - Tides within 90 minutes of the window rank for a point less; further out don't
@@ -36,7 +36,7 @@ Two things keep the gate deterministic:
 - Today leaves the ranking an hour after its high tide
 - Hourly window: early drizzle with a clear window → sunny; drizzle at 1pm → not; warm only at 5pm → not
 - Settings: re-filtering, reversed window swapped, empty values fall back, no "NaN"
-- Swell ≥ 2.5 m flagged in hero, list and on selection; 1.1 m not
+- Swell ≥ 2.5 m flagged in the hero and the picked day's row; 1.1 m not
 - Wording: no "Beach day"; no swim-safety notice; no calendar card
 
 **LINZ** (`tests/linz.spec.js`)
@@ -59,9 +59,9 @@ Two things keep the gate deterministic:
 - Opens on Piha with one request for that beach; no All beaches option, Tournament or Medal days card; the picked
   beach is remembered across a reload; an old saved "All beaches" choice falls back to Piha
 - Opens on the best day, with links between it and today; opens on today when no day has a medal
-- Forecast list shows 7 days until "Show all"
+- 16-day forecast dropdown has every day, starts on the best day, and picking one updates the whole page
 - Share sends the day's text and a link that opens on that beach and day
-- Tapping Best days and list rows selects them
+- Tapping a Best day or picking from the dropdown selects it
 - Resumed page re-fetches when data is over an hour old
 - Tide / weather service down → friendly error
 - Missing forecast days and tide gaps render without errors

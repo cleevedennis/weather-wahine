@@ -81,7 +81,6 @@ For each forecast date:
 | `DAYS` | `16` | Forecast length requested from Open-Meteo |
 | `BIG_SWELL_M` | `2.5` | Wave height (m) that triggers the swell warning |
 | `TIDE_SHOULDER` / `TIDE_HOURS` | `90` / `120` | Minutes a tide may miss the window; minutes of weather either side of the tide |
-| `LIST_SHORT` | `7` | Days listed before "Show all" |
 | `MEDAL_SCHEME` | `"temp10"` | Scoring version recorded in forecast captures; change it whenever the scoring changes |
 | `TZ` | `Pacific/Auckland` | Time zone for API requests and the calendar export |
 
@@ -91,15 +90,16 @@ The picker shows every beach in `ALL_LOCATIONS`, grouped by `group`. Harbour bea
 ## State and storage
 
 - Shared links: `?beach=…&day=YYYY-MM-DD` set the opening beach and day, then are cleared from the address.
-- `state` — `{ data, key, days, ranked, sel, pick (day the user chose, else null = best day), showAll, tideSource, fetchedAt }` in memory.
+- `state` — `{ data, key, days, ranked, sel, pick (day the user chose, else null = best day), tideSource, fetchedAt }` in memory.
 - `localStorage["ww-prefs"]` — beach (by name) and settings. All access is wrapped in `try/catch`; the page works
   without it. Older saves that stored a list position fall back to Piha.
 
 ## Rendering & behaviour
 
 - Sky colours follow the selected day's window weather via `body[data-sky]` (clear / partly / overcast / rain / storm).
-- Tapping any `[data-i]` element (calendar cell, list row, best-day row) calls `select(i)`; they are keyboard-focusable
-  (`tabindex=0`, `role=button`, Enter/Space).
+- Tapping any `[data-i]` element (best-day row, the picked day's row, hero links) calls `select(i)`; they are keyboard-focusable
+  (`tabindex=0`, `role=button`, Enter/Space). The 16-day forecast is a native `<select id="dayPick">`; picking a day
+  updates the page without scrolling.
 - On `visibilitychange`, if data is over an hour old or from a previous day, the page re-fetches (home-screen apps
   resume old pages).
 

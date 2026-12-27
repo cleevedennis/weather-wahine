@@ -43,8 +43,9 @@ Empty or invalid entries fall back to the defaults. Settings are remembered on t
   **Platinum** 9–10, **Gold** 7–8, **Silver** 5–6, **Bronze** 3–4. Two days can share a medal.
 - **🌊 Te tai · Tide** — the day's tide curve with your window shaded, high-tide times, whether one falls in the window,
   and the tide source. On "Today" a dotted line marks the current time.
-- **Matapae huarere · 16-day forecast** — the next 7 days, with **Show all** for the rest, in the same rows as Best
-  days: temperature (coloured by warmth), medal, then the weather, high tide, rain chance, and swell at 2.5 m+.
+- **Matapae huarere · 16-day forecast** — a dropdown of all 16 days, each with its temperature, sky and medal. Pick one and the
+  whole page shows that day. Its row sits underneath, in the same layout as Best days: temperature (coloured by warmth),
+  medal, then the weather, high tide, rain chance, and swell at 2.5 m+.
 
 ### Which hours the weather comes from
 

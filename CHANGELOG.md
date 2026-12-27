@@ -9,7 +9,9 @@
 - **Weather is judged around high tide** (2 hours either side), and one drizzly hour no longer rules out a day.
 - **Opens on the best day coming up**, with a link to compare today. Today drops out an hour after its high tide.
 - **New day rows:** temperature first and coloured by warmth, then the medal and a short reason. Swell shows in the row
-  only at 2.5 m+. The forecast list shows 7 days, with "Show all".
+  only at 2.5 m+.
+- **16-day forecast is a dropdown:** pick any of the 16 days (each shows its temperature, sky and medal) and the page
+  shows that day. Replaces the long list and "Show all".
 - **Share this day** sends a day to friends with a link that opens on that beach and day.
 - Forecast captures record the new scheme as `medalScheme: temp10`.
 

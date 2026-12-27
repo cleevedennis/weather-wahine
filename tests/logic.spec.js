@@ -67,8 +67,7 @@ test('best days lists the top 4 by score, best first, each tagged with its score
   const bands = await page.evaluate((ix) => ix.map((i) => medalFor(state.days[i].score)), ranked.slice(0, 4));
   await expect(page.locator('#best .medal')).toHaveText(bands.map((m) => m[0].toUpperCase() + m.slice(1)));
   await expect(page.locator('#bestCount')).toHaveText(`Top 4 of ${ranked.length}`);
-  await page.click('#more');
-  await expect(page.locator('#list .medal')).toHaveCount(ranked.length);   // every ranked day carries its medal
+  await expect(page.locator('#dayPick option', { hasText: /Platinum|Gold|Silver|Bronze/ })).toHaveCount(ranked.length);   // every ranked day carries its medal
 });
 
 test('medal scoring: temperature counts most, cloud loses points, rain or cold days are out', async ({ page }) => {
@@ -85,9 +84,10 @@ test('a cloudy day never beats silver, however warm', async ({ page }) => {
 test('a high tide within 90 minutes of the window ranks, for one point less', async ({ page }) => {
   await openPage(page, { weather: weatherDaily(5), marine: marinePeaks(5, [13, 24 + 10, 48 + 17, 72 + 9, 96 + 18]) });
   expect(await page.evaluate(() => state.days.map((d) => d.score))).toEqual([10, 9, 9, null, null]);
-  await page.click('#list .day-row[data-i="1"]');
+  await page.selectOption('#dayPick', '1');
   await expect(page.locator('#tideWin')).toHaveText('✓ Just outside your window');
-  await expect(page.locator('#list .day-row[data-i="3"]')).toContainText('no high tide in reach');
+  await page.selectOption('#dayPick', '3');
+  await expect(page.locator('#list .day-row')).toContainText('no high tide in reach');
 });
 
 test('weather is judged around the high tide; one drizzly hour does not rule a day out', async ({ page }) => {
@@ -129,8 +129,9 @@ test('big swell (≥ 2.5 m) is flagged everywhere; small swell is not', async ({
   const d = await days(page);
   expect(d.map((x) => x.bigSwell)).toEqual([false, false, true]);
   await expect(page.locator('#heroBadges')).toContainText('Swell 1.1 m');
+  await expect(page.locator('#list .warn-text')).toHaveCount(0);
+  await page.selectOption('#dayPick', '2');
   await expect(page.locator('#list .warn-text')).toHaveText(['3.2m swell']);
-  await page.click('#list .day-row[data-i="2"]');
   await expect(page.locator('#heroBadges')).toContainText('Big swell 3.2 m');
   await expect(page.locator('#heroBadges .badge.warn svg.i')).toHaveCount(1);   // line warning icon, not emoji
 });

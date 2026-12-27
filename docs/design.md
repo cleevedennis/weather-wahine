@@ -110,5 +110,5 @@ sample data and markup are never copied into the app.
 Play). The canvas uses the same icons and wording as the app. Its scores and stats are sample data.
 
 Known differences (the app is right; don't flag these in a diff): the canvas predates the December 2026 refresh (opens on
-the best day, temperature-first rows, Share, 7-day list, scoring out of 10); the canvas still shows the All beaches view
+the best day, temperature-first rows, Share, 16-day dropdown, scoring out of 10); the canvas still shows the All beaches view
 (champion day, Tournament grid, Medal days), which the app removed on 2026-11-28. Don't ship it back.
