@@ -21,7 +21,7 @@ Two things keep the gate deterministic:
 - **Service workers blocked** by default, so mocked network calls can't be bypassed. `tests/pwa.spec.js` enables them
   and mocks at the browser-context level instead, which also catches the worker's own requests.
 
-## What the gate covers (41 tests)
+## What the gate covers (45 tests)
 
 **Logic** (`tests/logic.spec.js`)
 - High-tide times within 3 minutes on a known curve, including a tide just before midnight

@@ -47,6 +47,14 @@ npm ci && npm test          # offline gate (~10 s); Chromium is preinstalled in 
   `tests/*.spec.js`), update that test in the same PR — never skip or delete a test to get green.
 - For visual tweaks, take **one** screenshot with Playwright (iPhone profile) and look at it.
 - Don't run `npm run test:live` repeatedly: Open-Meteo rate-limits (HTTP 429). The daily canary covers it.
+- **Review risky changes before opening the PR.** Auto-merge publishes about a minute after a PR opens, and the gate
+  can't see everything. If the diff touches any of these, run `/code-review medium` on it once:
+  - scoring or the sunny/tide rules (`function analyse`, medal bands, `MAX_RAIN`, `BIG_SWELL_M`)
+  - tide data (`tides-data.js`, `data/`, `tools/linz_to_js.py`, LINZ offsets in `ALL_LOCATIONS`)
+  - `.github/workflows/`
+
+  Fix real bugs, re-run `npm test`, and say in the PR body what the review found. If a finding would change what the
+  user asked for, ask them before opening the PR. Skip the review for wording, colours, layout and docs.
 
 ## 5. Record it
 Add a line under `## Unreleased` in `CHANGELOG.md`. Update a doc in `docs/` only if the tweak changes behaviour it

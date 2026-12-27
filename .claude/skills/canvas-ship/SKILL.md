@@ -38,6 +38,7 @@ Put the list of changes, each with its lane, to the user as one decision modal b
   the artboard. Mention in the PR body what was compared; don't commit screenshots.
 
 ## 4. Ship and record
+- If a change touches scoring, tide data or the workflows, do the code review in `/tweak` step 4 first.
 - `/tweak` steps 5–7. PR title: `Canvas: <what changed>`; body lists each change, its lane and the canvas version.
 - Update the **Canvas baseline** line in `docs/design.md` to the canvas version you shipped from, in the same PR.
 - If the canvas still shows something the app deliberately does differently, list it in that section under
